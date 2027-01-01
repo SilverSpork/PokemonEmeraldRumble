@@ -11,7 +11,7 @@ Full cartridge-slot rumble support for **Pokémon Emerald**, built from the [pok
 ### Battle & Move Choreography
 - **Hand-Choreographed Signature & High-Power Moves:** Frame-synced hit pulses, charge-ups, silence gaps, and climactic impacts with **zero animation frame drift**
 - **Dynamic Power Scaling & Critical Hits:** Attacks scale PWM motor strength (`33%` / `50%` / `80%` / `100%`) based on move power and damage dealt. Critical hits boost active hits to full strength, and **One-Hit KOs** rumble continuously while the HP bar drains.
-- **Multi-Hit Moves:** Punchy per-hit impact taps on every strike (*Bullet Seed*, *Fury Swipes*, *Pin Missile*, *Rock Blast*, *Double Kick*, *Bonemerang*, *Triple Kick*, etc.).
+- **Multi-Hit Moves:** Punchy per-hit impact taps on every strike 
 - **Poké Balls, Switching & Fainting:**
   - Strong send-out burst when your Pokémon leaves its Poké Ball; light rumble when switching.
   - Wild Pokémon appearances scale rumble intensity by species strength & level.
@@ -27,12 +27,11 @@ Full cartridge-slot rumble support for **Pokémon Emerald**, built from the [pok
 ### Story Cutscenes & Boss Intros
 - **Global Camera Shakes:** Automatic amplitude-scaled rumble during earthquakes and major story events (Groudon & Kyogre awakenings, Sootopolis clash, Mirage Tower, Sky Pillar, Regi chambers, Jagged Pass, Navel Rock).
 - **Signature Scenes:** Opening moving van ride, Rayquaza descent cutscene, Mt. Chimney Cable Car clicks, Egg Hatching (escalating cracks + hatch burst), Evolution flashes, Hall of Fame reveals & applause, and Title Intro legendary roars.
-- **Selective Battle Intros:** Legendary boss intros (Groudon, Kyogre, Rayquaza, Regirock, Regice, Registeel), Team Magma / Team Aqua logos, Battle Frontier transitions, and Trainer `[!]` spotted alerts. *(Regular wild/route battles, Gym Leader intros, and Elite Four/Champion mugshots stay quiet so rumble doesn't feel spammy.)*
+- **Selective Battle Intros:** Legendary boss intros (Groudon, Kyogre, Rayquaza, Regirock, Regice, Registeel), Team Magma / Team Aqua logos, Battle Frontier transitions, and Trainer `[!]` spotted alerts. 
 
 ### Overworld, HMs, Gyms & Environment
 - **HMs:** **Cut** (tree slicing), **Strength** (boulder pushes), **Rock Smash**, **Fly** (takeoff & landing), **Dig** (normal & Braille seal), **Dive**, and **Waterfall**.
-- **Exploration & Traps:** Bicycle movement texture, ledge-jump landings (timed to touchdown), **Fishing Bites** (*"Oh! A bite!"*), cracked-floor falls, Lavaridge Gym geyser launches, Sootopolis Gym ice cracks/breaks, Birth Island Deoxys triangle shatter, overworld thunderstorms, and Pokémon Center healing (ball placements + 5-chime melody sync!). *(Wall bumps are intentionally left off.)*
-
+- **Exploration & Traps:** Bicycle movement texture, ledge-jump landings (timed to touchdown), **Fishing Bites**
 ### Battle Frontier, Contests & Minigames
 - **Battle Frontier & Battle Tent:** Battle Arena / Verdanturf Battle Tent 3-turn judging stamps & verdict slam, Battle Pyramid light-radius expansion, and Battle Pike status traps.
 - **Pokémon Contests:** Move appeals, crowd hearts, and boos.
