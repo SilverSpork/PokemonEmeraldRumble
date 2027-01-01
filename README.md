@@ -1,6 +1,6 @@
 # Pokémon Emerald Rumble
 
-Full cartridge-slot rumble support for **Pokémon Emerald**, built from the `[pokeemerald` decompilation](https://github.com/pret/pokeemerald). Designed primarily for the **Analogue Pocket** running the **OpenFPGA GBA core** with a **Nintendo DS Rumble Pak** in the cartridge slot, with a standard-header build also included for emulators and compatible flashcarts.
+Full cartridge-slot rumble support for **Pokémon Emerald**, built from the [pokeemerald decompilation](https://github.com/pret/pokeemerald). Designed primarily for the **Analogue Pocket** running the **OpenFPGA GBA core** with a **Nintendo DS Rumble Pak** in the cartridge slot, with a standard-header build also included for emulators and compatible flashcarts.
 
 > **Status:** `v0.9-beta` — Feature-rich and ready for a full playthrough. Your existing vanilla Pokémon Emerald battery saves (`.sav`) are compatible, and both 128 KB Flash saving (`FLASH1M_V103`) and the Real-Time Clock (`SIIRTC_V001`) remain fully intact.
 
