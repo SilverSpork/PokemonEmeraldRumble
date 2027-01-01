@@ -1,0 +1,4273 @@
+diff --git a/asm/macros/battle_anim_script.inc b/asm/macros/battle_anim_script.inc
+index 67632e988..a490a2305 100644
+--- a/asm/macros/battle_anim_script.inc
++++ b/asm/macros/battle_anim_script.inc
+@@ -271,6 +271,11 @@
+ 	.byte 0x2f
+ 	.endm
+ 
++	.macro animrumble power:req
++	.byte 0x30
++	.byte \power
++	.endm
++
+ @ useful macros
+ 	.macro jumpreteq value:req, ptr:req
+ 	jumpargeq ARG_RET_ID, \value, \ptr
+diff --git a/asm/macros/battle_script.inc b/asm/macros/battle_script.inc
+index 0bb9e072b..e539ff3f1 100644
+--- a/asm/macros/battle_script.inc
++++ b/asm/macros/battle_script.inc
+@@ -1438,3 +1438,13 @@
+ 	.macro jumpifnotbattletype flags:req, jumpptr:req
+ 	jumpifword CMP_NO_COMMON_BITS, gBattleTypeFlags, \flags, \jumpptr
+ 	.endm
++
++	.macro rumble frames:req
++	.byte 0xf9
++	.byte \frames
++	.endm
++
++	.macro rumbledmg battler:req
++	.byte 0xfa
++	.byte \battler
++	.endm
+diff --git a/data/battle_anim_scripts.s b/data/battle_anim_scripts.s
+index 489bffb20..3f478d494 100644
+--- a/data/battle_anim_scripts.s
++++ b/data/battle_anim_scripts.s
+@@ -855,14 +855,17 @@ Move_TWINEEDLE:
+ 
+ Move_FIRE_BLAST:
+ 	loadspritegfx ANIM_TAG_SMALL_EMBER
++	animrumble 2
+ 	createsoundtask SoundTask_FireBlast, SE_M_FLAME_WHEEL, SE_M_FLAME_WHEEL2
+ 	call FireBlastRing
+ 	call FireBlastRing
+ 	call FireBlastRing
+ 	delay 24
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 3, 0, 8, RGB_BLACK
+ 	waitforvisualfinish
+ 	delay 19
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 5, 0, 20, 1
+ 	call FireBlastCross
+ 	delay 3
+@@ -882,6 +885,7 @@ Move_FIRE_BLAST:
+ 	delay 3
+ 	call FireBlastCross
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 2, 8, 0, RGB_BLACK
+ 	waitforvisualfinish
+ 	end
+@@ -1076,15 +1080,19 @@ Move_THUNDERBOLT:
+ 	loadspritegfx ANIM_TAG_SPARK
+ 	loadspritegfx ANIM_TAG_SHOCK_3
+ 	loadspritegfx ANIM_TAG_SPARK_2
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 0, 0, 6, RGB_BLACK
+ 	waitforvisualfinish
+ 	delay 10
++	animrumble 3
+ 	createvisualtask AnimTask_ElectricBolt, 5, 24, -52, 0
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_TARGET
+ 	delay 7
++	animrumble 3
+ 	createvisualtask AnimTask_ElectricBolt, 5, -24, -52, 0
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_TARGET
+ 	delay 7
++	animrumble 4
+ 	createvisualtask AnimTask_ElectricBolt, 5, 0, -60, 1
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_TARGET
+ 	delay 9
+@@ -1092,7 +1100,9 @@ Move_THUNDERBOLT:
+ 	waitforvisualfinish
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 0, 13, 0, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 20
++	animrumble 4
+ 	createsprite gThunderboltOrbSpriteTemplate, ANIM_TARGET, 3, 44, 0, 0, 3
+ 	createsprite gSparkElectricityFlashingSpriteTemplate, ANIM_TARGET, 4, 0, 0, 32, 44, 0, 40, 0, -32765
+ 	createsprite gSparkElectricityFlashingSpriteTemplate, ANIM_TARGET, 4, 0, 0, 32, 44, 64, 40, 1, -32765
+@@ -1112,10 +1122,13 @@ Move_THUNDERBOLT:
+ 	delay 6
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 0, 6, 6, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 20
++	animrumble 3
+ 	waitplaysewithpan SE_M_THUNDERBOLT2, SOUND_PAN_TARGET, 19
+ 	call ElectricityEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 20
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 0, 6, 0, RGB_BLACK
+ 	waitforvisualfinish
+@@ -1457,6 +1470,7 @@ FuryCutterStrongest:
+ 
+ Move_SELF_DESTRUCT:
+ 	loadspritegfx ANIM_TAG_EXPLOSION
++	animrumble 4
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_ATTACKER, 1, 0, 9, RGB_RED
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_PLAYER_LEFT, 6, 0, 38, 1
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_PLAYER_RIGHT, 6, 0, 38, 1
+@@ -1466,6 +1480,7 @@ Move_SELF_DESTRUCT:
+ 	call SelfDestructExplode
+ 	call SelfDestructExplode
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_ATTACKER, 1, 9, 0, RGB_RED
+ 	end
+ SelfDestructExplode:
+@@ -1623,6 +1638,7 @@ RisingWaterHitEffect:
+ 
+ Move_EXPLOSION:
+ 	loadspritegfx ANIM_TAG_EXPLOSION
++	animrumble 4
+ 	createsprite gComplexPaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 8, 9, RGB(26, 8, 8), 8, RGB_BLACK, 8
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_PLAYER_LEFT, 8, 0, 40, 1
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_PLAYER_RIGHT, 8, 0, 40, 1
+@@ -1632,8 +1648,12 @@ Move_EXPLOSION:
+ 	call Explosion1
+ 	call Explosion1
+ 	waitforvisualfinish
++	animrumble 3
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 1, 16, 16, RGB_WHITE
+-	delay 50
++	delay 24
++	animrumble 2
++	delay 24
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 3, 16, 0, RGB_WHITE
+ 	end
+ Explosion1:
+@@ -1857,22 +1877,27 @@ Move_VICE_GRIP:
+ Move_GUILLOTINE:
+ 	loadspritegfx ANIM_TAG_CUT
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 8
+ 	fadetobgfromset BG_GUILLOTINE_OPPONENT, BG_GUILLOTINE_PLAYER, BG_GUILLOTINE_CONTESTS
+ 	waitbgfadein
++	animrumble 2
+ 	playsewithpan SE_M_VICEGRIP, SOUND_PAN_TARGET
+ 	createsprite gGuillotineSpriteTemplate, ANIM_ATTACKER, 2, 0
+ 	createsprite gGuillotineSpriteTemplate, ANIM_ATTACKER, 2, 1
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 2, 0, 16, RGB_BLACK
+ 	delay 9
++	animrumble 3
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_TARGET, 2, 0, 23, 1
+ 	delay 46
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_TARGET, 4, 0, 8, 1
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_ATTACKER, 3, 0, 0, ANIM_TARGET, 0
+ 	createsprite gComplexPaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG | F_PAL_BATTLERS, 3, 1, RGB_BLACK, 8, RGB_BLACK, 0
+ 	playsewithpan SE_M_RAZOR_WIND, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	restorebg
+@@ -2119,6 +2144,7 @@ Move_ROCK_THROW:
+ Move_ROCK_SLIDE:
+ 	loadspritegfx ANIM_TAG_ROCKS
+ 	monbg ANIM_DEF_PARTNER
++	animrumble 2
+ 	createsprite gShakeMonOrPlatformSpriteTemplate, ANIM_ATTACKER, 2, 7, 1, 11, 1
+ 	createsprite gFallingRockSpriteTemplate, ANIM_TARGET, 2, -5, 1, -5, 1
+ 	playsewithpan SE_M_ROCK_THROW, SOUND_PAN_TARGET
+@@ -2129,6 +2155,7 @@ Move_ROCK_SLIDE:
+ 	createsprite gFallingRockSpriteTemplate, ANIM_TARGET, 2, 19, 1, 10, 1
+ 	playsewithpan SE_M_ROCK_THROW, SOUND_PAN_TARGET
+ 	delay 2
++	animrumble 4
+ 	createsprite gFallingRockSpriteTemplate, ANIM_TARGET, 2, -23, 2, -10, 1
+ 	playsewithpan SE_M_ROCK_THROW, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 0, 5, 50, 1
+@@ -2137,6 +2164,7 @@ Move_ROCK_SLIDE:
+ 	call RockSlideRocks
+ 	call RockSlideRocks
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	end
+ 
+@@ -2470,8 +2498,10 @@ Move_HORN_DRILL:
+ 	waitbgfadeout
+ 	createvisualtask AnimTask_StartSlidingBg, 5, -2304, 768, 1, -1
+ HornDrillContinue:
++	animrumble 0
+ 	waitbgfadein
+ 	setalpha 12, 8
++	animrumble 2
+ 	createsprite gBowMonSpriteTemplate, ANIM_ATTACKER, 2, 0
+ 	playsewithpan SE_M_HEADBUTT, SOUND_PAN_ATTACKER
+ 	waitforvisualfinish
+@@ -2479,6 +2509,7 @@ HornDrillContinue:
+ 	createsprite gBowMonSpriteTemplate, ANIM_ATTACKER, 2, 1
+ 	createsprite gHornHitSpriteTemplate, ANIM_TARGET, 4, 0, 0, 12
+ 	waitforvisualfinish
++	animrumble 4
+ 	playse SE_BANG
+ 	createvisualtask AnimTask_ShakeMonInPlace, 2, ANIM_ATTACKER, 2, 0, 40, 1
+ 	createvisualtask AnimTask_ShakeMonInPlace, 2, ANIM_TARGET, 10, 0, 40, 1
+@@ -2515,6 +2546,7 @@ HornDrillContinue:
+ 	createsprite gFlashingHitSplatSpriteTemplate, ANIM_TARGET, 3, 32, 0, ANIM_TARGET, 2
+ 	playsewithpan SE_M_HORN_ATTACK, SOUND_PAN_TARGET
+ 	delay 4
++	animrumble 0
+ 	createsprite gBowMonSpriteTemplate, ANIM_ATTACKER, 2, 2
+ 	waitforvisualfinish
+ 	restorebg
+@@ -3798,14 +3830,18 @@ Move_ENDEAVOR:
+ 
+ Move_ERUPTION:
+ 	loadspritegfx ANIM_TAG_WARM_ROCK
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG | F_PAL_BATTLERS, 2, 0, 4, RGB_RED
+ 	waitforvisualfinish
++	animrumble 3
+ 	createvisualtask AnimTask_EruptionLaunchRocks, 2
+ 	waitplaysewithpan SE_M_EXPLOSION, SOUND_PAN_ATTACKER, 60
+ 	waitforvisualfinish
++	animrumble 4
+ 	createvisualtask AnimTask_EruptionLaunchRocks, 2
+ 	waitplaysewithpan SE_M_EXPLOSION, SOUND_PAN_ATTACKER, 60
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 30
+ 	createsprite gEruptionFallingRockSpriteTemplate, ANIM_ATTACKER, 40, 200, -32, 0, 100, 0
+ 	createsprite gEruptionFallingRockSpriteTemplate, ANIM_ATTACKER, 40, 30, -32, 16, 90, 1
+@@ -3814,10 +3850,12 @@ Move_ERUPTION:
+ 	createsprite gEruptionFallingRockSpriteTemplate, ANIM_ATTACKER, 40, 110, -32, 64, 50, 0
+ 	createsprite gEruptionFallingRockSpriteTemplate, ANIM_ATTACKER, 40, 60, -32, 80, 70, 1
+ 	delay 22
++	animrumble 4
+ 	createvisualtask AnimTask_HorizontalShake, 5, (MAX_BATTLERS_COUNT + 1), 8, 60
+ 	createvisualtask AnimTask_HorizontalShake, 5, MAX_BATTLERS_COUNT, 8, 60
+ 	loopsewithpan SE_M_ROCK_THROW, SOUND_PAN_TARGET, 16, 12
+ 	delay 80
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 40, F_PAL_BG | F_PAL_BATTLERS, 4, 4, 0, RGB_RED
+ 	end
+ 
+@@ -3906,20 +3944,24 @@ Move_TAIL_GLOW:
+ Move_LUSTER_PURGE:
+ 	loadspritegfx ANIM_TAG_WHITE_CIRCLE_OF_LIGHT
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	fadetobg BG_PSYCHIC
+ 	waitbgfadeout
+ 	createvisualtask AnimTask_FadeScreenToWhite, 5
+ 	waitbgfadein
+ 	monbg ANIM_ATTACKER
+ 	setalpha 12, 8
++	animrumble 2
+ 	playsewithpan SE_M_SOLAR_BEAM, SOUND_PAN_ATTACKER
+ 	createsprite gLusterPurgeCircleSpriteTemplate, ANIM_ATTACKER, 41, 0, 0, 0, 0
+ 	delay 20
++	animrumble 3
+ 	createvisualtask AnimTask_BlendBattleAnimPalExclude, 5, 5, 2, 0, 16, RGB_WHITEALPHA
+ 	createvisualtask AnimTask_BlendParticle, 5, ANIM_TAG_WHITE_CIRCLE_OF_LIGHT, 2, 0, 16, RGB_WHITEALPHA
+ 	waitforvisualfinish
+ 	createvisualtask AnimTask_BlendParticle, 5, ANIM_TAG_IMPACT, 0, 12, 12, RGB(0, 0, 23)
+ 	waitforvisualfinish
++	animrumble 4
+ 	createsprite gRandomPosHitSplatSpriteTemplate, ANIM_TARGET, 3, ANIM_TARGET, 2
+ 	createvisualtask SoundTask_PlaySE1WithPanning, 5, SE_M_HYPER_BEAM, SOUND_PAN_TARGET
+ 	delay 3
+@@ -3941,6 +3983,7 @@ Move_LUSTER_PURGE:
+ 	createvisualtask AnimTask_BlendBattleAnimPalExclude, 5, 5, 2, 16, 0, RGB_WHITEALPHA
+ 	createvisualtask AnimTask_HorizontalShake, 5, ANIM_TARGET, 5, 14
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_ATTACKER
+ 	blendoff
+ 	call UnsetPsychicBackground
+@@ -3950,19 +3993,23 @@ Move_MIST_BALL:
+ 	loadspritegfx ANIM_TAG_SMALL_BUBBLES
+ 	loadspritegfx ANIM_TAG_WHITE_FEATHER
+ 	delay 0
++	animrumble 1
+ 	playsewithpan SE_M_STRING_SHOT, SOUND_PAN_ATTACKER
+ 	createsprite gMistBallSpriteTemplate, ANIM_TARGET, 0, 0, 0, 0, 0, 30, 0
+ 	waitforvisualfinish
++	animrumble 4
+ 	playsewithpan SE_M_SAND_ATTACK, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 5, 0, 10, 0
+ 	createsprite gComplexPaletteBlendSpriteTemplate, ANIM_ATTACKER, 0, F_PAL_BG, 1, 1, RGB(23, 16, 31), 16, RGB_WHITE, 16
+ 	delay 0
++	animrumble 3
+ 	playsewithpan SE_M_HAZE, 0
+ 	createvisualtask AnimTask_MistBallFog, 5
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 3, 0, 16, RGB_WHITE
+ 	delay 8
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 4, 0, 70, 0
+ 	delay 70
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 2, 16, 0, RGB_WHITE
+ 	end
+ 
+@@ -4287,12 +4334,16 @@ Move_WATER_SPOUT:
+ 	loadspritegfx ANIM_TAG_WATER_IMPACT
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 8
++	animrumble 2
+ 	createvisualtask AnimTask_WaterSpoutLaunch, 5
+ 	playsewithpan SE_M_HEADBUTT, SOUND_PAN_ATTACKER
+ 	delay 44
++	animrumble 3
+ 	playsewithpan SE_M_DIVE, SOUND_PAN_ATTACKER
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 16
++	animrumble 4
+ 	createvisualtask AnimTask_WaterSpoutRain, 5
+ 	playsewithpan SE_M_SURF, SOUND_PAN_TARGET
+ 	clearmonbg ANIM_DEF_PARTNER
+@@ -4412,28 +4463,34 @@ Move_VOLT_TACKLE:
+ 	loadspritegfx ANIM_TAG_SPARK
+ 	loadspritegfx ANIM_TAG_CIRCLE_OF_LIGHT
+ 	loadspritegfx ANIM_TAG_ELECTRICITY
++	animrumble 0
+ 	monbg ANIM_ATTACKER
+ 	setalpha 12, 8
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 0, 0, 8, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 2
+ 	createsprite gVoltTackleOrbSlideSpriteTemplate, ANIM_ATTACKER, 1
+ 	playsewithpan SE_M_CHARGE, SOUND_PAN_ATTACKER
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_ATTACKER
+ 	blendoff
+ 	delay 8
++	animrumble 2
+ 	createvisualtask AnimTask_VoltTackleBolt, 5, 0
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_ATTACKER
+ 	waitforvisualfinish
+ 	createvisualtask AnimTask_VoltTackleBolt, 5, 1
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 3
+ 	createvisualtask AnimTask_VoltTackleBolt, 5, 2
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_ATTACKER
+ 	waitforvisualfinish
+ 	createvisualtask AnimTask_VoltTackleBolt, 5, 3
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 4
+ 	createvisualtask AnimTask_VoltTackleBolt, 5, 4
+ 	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_ATTACKER
+ 	delay 8
+@@ -4443,14 +4500,17 @@ Move_VOLT_TACKLE:
+ 	delay 2
+ 	createsprite gElectricPuffSpriteTemplate, ANIM_ATTACKER, 2, 1, -16, -16
+ 	delay 8
++	animrumble 0
+ 	createvisualtask AnimTask_VoltTackleAttackerReappear, 5
+ 	waitforvisualfinish
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_ATTACKER, 3, 0, 9, 1
+ 	playsewithpan SE_M_THUNDERBOLT2, SOUND_PAN_ATTACKER
+ 	createsprite gElectricPuffSpriteTemplate, ANIM_ATTACKER, 2, 0, 16, 16
+ 	delay 2
+ 	createsprite gElectricPuffSpriteTemplate, ANIM_ATTACKER, 2, 0, -16, -16
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_BG, 0, 8, 0, RGB_BLACK
+ 	waitforvisualfinish
+ 	end
+@@ -4494,24 +4554,35 @@ Move_CALM_MIND:
+ Move_LEAF_BLADE:
+ 	loadspritegfx ANIM_TAG_LEAF
+ 	loadspritegfx ANIM_TAG_CROSS_IMPACT
++	animrumble 0
+ 	createvisualtask AnimTask_LeafBlade, 5
+ 	delay 2
++	animrumble 3
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 2, 0, 8, 1
+ 	playsewithpan SE_M_CUT, SOUND_PAN_TARGET
+-	delay 50
++	delay 10
++	animrumble 0
++	delay 38
++	animrumble 3
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 2, 0, 8, 1
+ 	playsewithpan SE_M_CUT, SOUND_PAN_TARGET
+-	delay 50
++	delay 10
++	animrumble 0
++	delay 38
++	animrumble 3
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 2, 0, 8, 1
+ 	playsewithpan SE_M_CUT, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	monbg ANIM_TARGET
+ 	setalpha 12, 8
+ 	delay 12
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 8, 0, 18, 1
+ 	createsprite gCrossImpactSpriteTemplate, ANIM_TARGET, 2, 0, 0, 1, 36
+ 	playsewithpan SE_M_LEER, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_TARGET
+ 	blendoff
+ 	end
+@@ -4728,13 +4799,16 @@ Move_PSYCHIC:
+ 	monbg ANIM_DEF_PARTNER
+ 	call SetPsychicBackground
+ 	setalpha 8, 8
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_ATTACKER, 1, 0, 10, 1
+ 	createvisualtask AnimTask_BlendColorCycle, 2, F_PAL_ATTACKER, 0, 2, 0, 8, RGB(31, 23, 0)
+ 	waitforvisualfinish
++	animrumble 4
+ 	loopsewithpan SE_M_SUPERSONIC, SOUND_PAN_TARGET, 10, 3
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 5, 0, 15, 1
+ 	createvisualtask AnimTask_ScaleMonAndRestore, 5, -6, -6, 15, ANIM_TARGET, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	delay 1
+@@ -4763,12 +4837,14 @@ FutureSight:
+ 
+ Move_THUNDER:
+ 	loadspritegfx ANIM_TAG_LIGHTNING
++	animrumble 0
+ 	fadetobg BG_THUNDER
+ 	waitbgfadeout
+ 	createvisualtask AnimTask_StartSlidingBg, 5, -256, 0, 1, -1
+ 	waitbgfadein
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 2, 0, 16, RGB_BLACK
+ 	delay 16
++	animrumble 3
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	playsewithpan SE_M_THUNDER_WAVE, SOUND_PAN_TARGET
+ 	delay 1
+@@ -4777,7 +4853,10 @@ Move_THUNDER:
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 2, 16, -20
+ 	delay 1
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 2, 16, 12
+-	delay 20
++	delay 8
++	animrumble 0
++	delay 10
++	animrumble 3
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 6, -16, -32
+ 	playsewithpan SE_M_THUNDER_WAVE, SOUND_PAN_TARGET
+ 	delay 1
+@@ -4785,7 +4864,10 @@ Move_THUNDER:
+ 	delay 1
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 6, -16, 16
+ 	playsewithpan SE_M_THUNDER_WAVE, SOUND_PAN_TARGET
+-	delay 5
++	delay 2
++	animrumble 0
++	delay 1
++	animrumble 3
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	delay 1
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 2, 24, -32
+@@ -4793,7 +4875,10 @@ Move_THUNDER:
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 2, 24, -16
+ 	delay 1
+ 	createsprite gLightningSpriteTemplate, ANIM_TARGET, 2, 24, 16
+-	delay 30
++	delay 10
++	animrumble 0
++	delay 18
++	animrumble 4
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	delay 5
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+@@ -4813,6 +4898,7 @@ Move_THUNDER:
+ 	delay 1
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_TARGET, 2, F_PAL_BG, 2, 16, 0, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 0
+ 	restorebg
+ 	waitbgfadeout
+ 	setarg 7, 0xFFFF
+@@ -4855,6 +4941,7 @@ Move_THUNDER_PUNCH:
+ Move_SACRED_FIRE:
+ 	loadspritegfx ANIM_TAG_FIRE
+ 	loadspritegfx ANIM_TAG_FIRE_PLUME
++	animrumble 2
+ 	loopsewithpan SE_M_SACRED_FIRE, SOUND_PAN_ATTACKER, 7, 5
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -32, 0, 50, 5, -2, 0
+ 	delay 1
+@@ -4876,12 +4963,14 @@ Move_SACRED_FIRE:
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	delay 1
+ 	waitforvisualfinish
++	animrumble 3
+ 	playsewithpan SE_M_SACRED_FIRE2, SOUND_PAN_TARGET
+ 	createsprite gLargeFlameSpriteTemplate, ANIM_TARGET, 2, -16, 0, 70, 16, 0, 1
+ 	delay 10
+ 	playsewithpan SE_M_SACRED_FIRE2, SOUND_PAN_TARGET
+ 	createsprite gLargeFlameSpriteTemplate, ANIM_TARGET, 2, 0, 0, 70, 16, 0, 1
+ 	delay 10
++	animrumble 4
+ 	playsewithpan SE_M_SACRED_FIRE2, SOUND_PAN_TARGET
+ 	createsprite gLargeFlameSpriteTemplate, ANIM_TARGET, 2, 16, 0, 80, 16, 0, 1
+ 	delay 1
+@@ -4907,6 +4996,7 @@ Move_SACRED_FIRE:
+ 	delay 1
+ 	createsprite gLargeFlameScatterSpriteTemplate, ANIM_TARGET, 2, 0, 0, 30, 30, 3, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ 
+ Move_SCRATCH:
+@@ -5347,8 +5437,10 @@ Move_ICE_BEAM:
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
+ 	loadspritegfx ANIM_TAG_ICE_CRYSTALS
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 1, 0, 7, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 2
+ 	createsoundtask SoundTask_LoopSEAdjustPanning, SE_M_BUBBLE_BEAM2, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, 4, 4, 0, 10
+ 	createsprite gIceBeamOuterCrystalSpriteTemplate, ANIM_ATTACKER, 2, 20, 12, 0, 12, 20
+ 	createsprite gIceBeamOuterCrystalSpriteTemplate, ANIM_ATTACKER, 2, 20, -12, 0, -12, 20
+@@ -5356,6 +5448,7 @@ Move_ICE_BEAM:
+ 	call IceBeamCreateCrystals
+ 	call IceBeamCreateCrystals
+ 	call IceBeamCreateCrystals
++	animrumble 4
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_TARGET, -31, 0, 7, RGB(0, 20, 31)
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 2, 0, 25, 1
+ 	call IceBeamCreateCrystals
+@@ -5370,10 +5463,13 @@ Move_ICE_BEAM:
+ 	delay 1
+ 	createsprite gIceBeamInnerCrystalSpriteTemplate, ANIM_ATTACKER, 2, 20, 0, 0, 0, 11
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 20
++	animrumble 3
+ 	call IceCrystalEffectShort
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_TARGET, 5, 7, 0, RGB(0, 20, 31)
+ 	waitforvisualfinish
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 0, 7, 0, RGB_BLACK
+ 	waitforvisualfinish
+ 	clearmonbg ANIM_TARGET
+@@ -5475,7 +5571,9 @@ SolarBeamAbsorbEffect:
+ 	delay 2
+ 	return
+ SolarBeamUnleash:
++	animrumble 0
+ 	call SetSolarBeamBg
++	animrumble 2
+ 	panse SE_M_SOLAR_BEAM, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, +2, 0
+ 	createvisualtask AnimTask_CreateSmallSolarBeamOrbs, 5
+ 	createsprite gSolarBeamBigOrbSpriteTemplate, ANIM_TARGET, 3, 15, 0, 20, 0
+@@ -5485,6 +5583,7 @@ SolarBeamUnleash:
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 1, 0, 10, RGB(25, 31, 0)
+ 	createsprite gSolarBeamBigOrbSpriteTemplate, ANIM_TARGET, 3, 15, 0, 20, 2
+ 	delay 4
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_TARGET, 2, 0, 65, 1
+ 	createsprite gSolarBeamBigOrbSpriteTemplate, ANIM_TARGET, 3, 15, 0, 20, 3
+ 	delay 4
+@@ -5497,6 +5596,7 @@ SolarBeamUnleash:
+ 	call SolarBeamUnleash1
+ 	call SolarBeamUnleash1
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 1, 10, 0, RGB(25, 31, 0)
+ 	call UnsetSolarBeamBg
+ 	goto SolarBeamEnd
+@@ -5524,17 +5624,22 @@ Move_BLIZZARD:
+ 	jumprettrue BlizzardAgainstPlayer
+ 	fadetobg BG_HIGHSPEED_OPPONENT
+ BlizzardContinue:
++	animrumble 0
+ 	waitbgfadeout
+ 	createvisualtask AnimTask_StartSlidingBg, 5, -2304, 0, 1, -1
+ 	waitbgfadein
+ 	waitforvisualfinish
++	animrumble 1
+ 	panse SE_M_BLIZZARD, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, +2, 0
+ 	call BlizzardIceCrystals
++	animrumble 3
+ 	call BlizzardIceCrystals
++	animrumble 4
+ 	playsewithpan SE_M_BLIZZARD2, SOUND_PAN_TARGET
+ 	waitforvisualfinish
+ 	call IceCrystalEffectLong
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 20
+ 	restorebg
+ 	waitbgfadeout
+@@ -5609,6 +5714,7 @@ Move_HYDRO_PUMP:
+ 	monbg ANIM_DEF_PARTNER
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 0, 2, 40, 1
+ 	delay 6
+ 	panse SE_M_HYDRO_PUMP, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, +2, 0
+@@ -5616,6 +5722,7 @@ Move_HYDRO_PUMP:
+ 	call HydroPumpBeams
+ 	call HydroPumpBeams
+ 	call HydroPumpBeams
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 3, 0, 37, 1
+ 	call HydroPumpHitSplats
+ 	call HydroPumpBeams
+@@ -5634,6 +5741,7 @@ Move_HYDRO_PUMP:
+ 	delay 1
+ 	call HydroPumpHitSplats
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	end
+@@ -5955,6 +6063,7 @@ Move_SLUDGE:
+ 
+ Move_SLUDGE_BOMB:
+ 	loadspritegfx ANIM_TAG_POISON_BUBBLE
++	animrumble 1
+ 	call SludgeBombProjectile
+ 	call SludgeBombProjectile
+ 	call SludgeBombProjectile
+@@ -5965,6 +6074,7 @@ Move_SLUDGE_BOMB:
+ 	call SludgeBombProjectile
+ 	call SludgeBombProjectile
+ 	call SludgeBombProjectile
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_TARGET, 3, 0, 15, 1
+ 	createvisualtask AnimTask_BlendColorCycle, 2, F_PAL_TARGET, 1, 2, 0, 12, RGB(30, 0, 31)
+ 	createsprite gSludgeBombHitParticleSpriteTemplate, ANIM_TARGET, 2, 42, 27, 20
+@@ -5987,8 +6097,10 @@ Move_SLUDGE_BOMB:
+ 	delay 0
+ 	waitsound
+ 	waitforvisualfinish
++	animrumble 2
+ 	call PoisonBubblesEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ SludgeBombProjectile:
+ 	playsewithpan SE_M_BUBBLE3, SOUND_PAN_ATTACKER
+@@ -6110,15 +6222,20 @@ Move_MEGAHORN:
+ 	waitbgfadeout
+ 	createvisualtask AnimTask_StartSlidingBg, 5, -2304, 768, 1, -1
+ MegahornContinue:
++	animrumble 0
+ 	waitbgfadein
+ 	setalpha 12, 8
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 2, 0, 15, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 10
++	animrumble 3
+ 	createsprite gSlideMonToOffsetSpriteTemplate, ANIM_ATTACKER, 2, 0, 24, 0, 0, 6
+ 	delay 3
+ 	createsprite gMegahornHornSpriteTemplate, ANIM_ATTACKER, 3, -42, 25, 0, 0, 6
+ 	delay 4
++	animrumble 4
+ 	playsewithpan SE_M_VICEGRIP, SOUND_PAN_TARGET
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_ATTACKER, 2, 0, 0, ANIM_TARGET, 0
+ 	createsprite gSlideMonToOffsetSpriteTemplate, ANIM_ATTACKER, 2, 1, -16, 4, 1, 4
+@@ -6126,6 +6243,7 @@ MegahornContinue:
+ 	createvisualtask AnimTask_ShakeMonInPlace, 2, ANIM_TARGET, -4, 1, 12, 1
+ 	createsprite gComplexPaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG | F_PAL_ATTACKER | F_PAL_TARGET, 5, 1, RGB_WHITE, 10, RGB_BLACK, 0
+ 	delay 10
++	animrumble 0
+ 	createsprite gSlideMonToOriginalPosSpriteTemplate, ANIM_ATTACKER, 2, 0, 0, 11
+ 	delay 3
+ 	createsprite gSlideMonToOriginalPosSpriteTemplate, ANIM_ATTACKER, 2, 1, 0, 7
+@@ -6196,11 +6314,14 @@ Move_PECK:
+ Move_AEROBLAST:
+ 	loadspritegfx ANIM_TAG_AIR_WAVE_2
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	monbg ANIM_DEF_PARTNER
+ 	call SetSkyBg
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
++	animrumble 2
+ 	call AeroblastBeam
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 5, 0, 50, 1
+ 	call AeroblastBeam
+ 	call AeroblastBeam
+@@ -6210,6 +6331,7 @@ Move_AEROBLAST:
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_ATTACKER, 2, 0, 0, ANIM_TARGET, 0
+ 	playsewithpan SE_M_RAZOR_WIND, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	delay 0
+@@ -6307,6 +6429,7 @@ Move_FLAMETHROWER:
+ 	monbg ANIM_DEF_PARTNER
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 0, 2, 46, 1
+ 	delay 6
+ 	createvisualtask AnimTask_StartSinAnimTimer, 5, 100
+@@ -6314,6 +6437,7 @@ Move_FLAMETHROWER:
+ 	call FlamethrowerCreateFlames
+ 	call FlamethrowerCreateFlames
+ 	call FlamethrowerCreateFlames
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 3, 0, 43, 1
+ 	call FlamethrowerCreateFlames
+ 	call FlamethrowerCreateFlames
+@@ -6324,6 +6448,7 @@ Move_FLAMETHROWER:
+ 	call FlamethrowerCreateFlames
+ 	call FlamethrowerCreateFlames
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	end
+@@ -6575,12 +6700,14 @@ Move_DYNAMIC_PUNCH:
+ 	delay 1
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 8
++	animrumble 3
+ 	playsewithpan SE_M_VITAL_THROW2, SOUND_PAN_TARGET
+ 	createsprite gFistFootSpriteTemplate, ANIM_TARGET, 3, 0, 0, 20, 1, 0
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_TARGET, 2, 0, 0, ANIM_TARGET, 0
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 5, 0, 7, 1
+ 	delay 1
+ 	waitsound
++	animrumble 4
+ 	playsewithpan SE_M_SELF_DESTRUCT, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon2, 5, ANIM_TARGET, 5, 0, 28, 1
+ 	createsprite gExplosionSpriteTemplate, ANIM_ATTACKER, 3, 0, 0, 1, 1
+@@ -6597,6 +6724,7 @@ Move_DYNAMIC_PUNCH:
+ 	playsewithpan SE_M_SELF_DESTRUCT, SOUND_PAN_TARGET
+ 	createsprite gExplosionSpriteTemplate, ANIM_ATTACKER, 3, 16, 16, 1, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	end
+@@ -7197,6 +7325,7 @@ PsywaveRings:
+ Move_ZAP_CANNON:
+ 	loadspritegfx ANIM_TAG_BLACK_BALL_2
+ 	loadspritegfx ANIM_TAG_SPARK_2
++	animrumble 2
+ 	playsewithpan SE_M_THUNDER_WAVE, SOUND_PAN_ATTACKER
+ 	createsprite gZapCannonBallSpriteTemplate, ANIM_TARGET, 3, 10, 0, 0, 0, 30, 0
+ 	createsprite gZapCannonSparkSpriteTemplate, ANIM_TARGET, 4, 10, 0, 16, 30, 0, 40, 0
+@@ -7208,11 +7337,16 @@ Move_ZAP_CANNON:
+ 	createsprite gZapCannonSparkSpriteTemplate, ANIM_TARGET, 4, 10, 0, 8, 30, 160, 40, 0
+ 	createsprite gZapCannonSparkSpriteTemplate, ANIM_TARGET, 4, 10, 0, 8, 30, 224, 40, 2
+ 	waitforvisualfinish
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 4, 0, 5, 1
+-	delay 15
++	delay 5
++	animrumble 0
++	delay 8
++	animrumble 3
+ 	waitplaysewithpan SE_M_THUNDERBOLT2, SOUND_PAN_TARGET, 19
+ 	call ElectricityEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ 
+ Move_STEEL_WING:
+@@ -7349,15 +7483,19 @@ Move_EGG_BOMB:
+ 
+ Move_SHADOW_BALL:
+ 	loadspritegfx ANIM_TAG_SHADOW_BALL
++	animrumble 0
+ 	fadetobg BG_GHOST
+ 	waitbgfadein
+ 	delay 15
++	animrumble 2
+ 	createsoundtask SoundTask_LoopSEAdjustPanning, SE_M_MIST, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, 5, 5, 0, 5
+ 	createsprite gShadowBallSpriteTemplate, ANIM_TARGET, 2, 16, 16, 8
+ 	waitforvisualfinish
++	animrumble 4
+ 	playsewithpan SE_M_SAND_ATTACK, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 4, 0, 8, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	restorebg
+ 	waitbgfadein
+ 	end
+@@ -8355,13 +8493,16 @@ SweetScentEffect:
+ 
+ Move_HYPER_BEAM:
+ 	loadspritegfx ANIM_TAG_ORBS
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 4, 0, 16, RGB_BLACK
+ 	waitforvisualfinish
+ 	delay 10
++	animrumble 2
+ 	playsewithpan SE_M_HYPER_BEAM, SOUND_PAN_ATTACKER
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_ATTACKER, 1, 0, 4, 1
+ 	waitforvisualfinish
+ 	delay 30
++	animrumble 3
+ 	createsoundtask SoundTask_LoopSEAdjustPanning, SE_M_HYPER_BEAM2, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, 1, 15, 0, 5
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_ATTACKER, 0, 4, 50, 1
+ 	createvisualtask AnimTask_FlashAnimTagWithColor, 2, ANIM_TAG_ORBS, 1, 12, RGB_RED, 16, 0, 0
+@@ -8370,6 +8511,7 @@ Move_HYPER_BEAM:
+ 	call HyperBeamOrbs
+ 	call HyperBeamOrbs
+ 	call HyperBeamOrbs
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 4, 0, 50, 1
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 2, 0, 11, RGB(25, 25, 25)
+ 	call HyperBeamOrbs
+@@ -8395,6 +8537,7 @@ Move_HYPER_BEAM:
+ 	call HyperBeamOrbs
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 2, 11, 0, RGB(25, 25, 25)
+ 	waitforvisualfinish
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 4, 16, 0, RGB_BLACK
+ 	end
+ HyperBeamOrbs:
+@@ -8483,10 +8626,12 @@ Move_BLAZE_KICK:
+ 	loadspritegfx ANIM_TAG_SMALL_EMBER
+ 	monbg ANIM_TARGET
+ 	setalpha 12, 8
++	animrumble 2
+ 	playsewithpan SE_M_FLAME_WHEEL, SOUND_PAN_TARGET
+ 	createsprite gSpinningHandOrFootSpriteTemplate, ANIM_TARGET, 3, 0, 0, 1, 30
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_TARGET, 2, 0, 7, RGB_WHITE
+ 	delay 30
++	animrumble 4
+ 	playsewithpan SE_M_FIRE_PUNCH, SOUND_PAN_TARGET
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_TARGET, 2, 0, 0, ANIM_TARGET, 0
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 3, 0, 14, 1
+@@ -8494,19 +8639,24 @@ Move_BLAZE_KICK:
+ 	createsprite gComplexPaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG | F_PAL_BATTLERS, 3, 1, RGB_BLACK, 8, RGB_BLACK, 0
+ 	call FireSpreadEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_TARGET
+ 	blendoff
+ 	end
+ 
+ Move_HYPER_VOICE:
+ 	loadspritegfx ANIM_TAG_THIN_RING
++	animrumble 4
+ 	createvisualtask SoundTask_PlayCryWithEcho, 5, FALSE
+ 	call HyperVoiceEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 8
++	animrumble 4
+ 	createvisualtask SoundTask_PlayCryWithEcho, 5, TRUE
+ 	call HyperVoiceEffect
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ 
+ HyperVoiceEffect:
+@@ -8548,6 +8698,7 @@ SandTombSwirlingDirt:
+ 	return
+ 
+ Move_SHEER_COLD:
++	animrumble 1
+ 	fadetobg BG_ICE
+ 	waitbgfadeout
+ 	playsewithpan SE_M_ICY_WIND, 0
+@@ -8556,9 +8707,11 @@ Move_SHEER_COLD:
+ 	monbg ANIM_DEF_PARTNER
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
++	animrumble 4
+ 	createvisualtask AnimTask_FrozenIceCube, 2
+ 	waitplaysewithpan SE_M_HAIL, SOUND_PAN_TARGET, 17
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	restorebg
+@@ -8626,6 +8779,7 @@ Move_BULLET_SEED:
+ Move_DRAGON_CLAW:
+ 	loadspritegfx ANIM_TAG_SMALL_EMBER
+ 	loadspritegfx ANIM_TAG_CLAW_SLASH
++	animrumble 2
+ 	playsewithpan SE_M_SACRED_FIRE2, SOUND_PAN_ATTACKER
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_ATTACKER, 4, 0, 8, RGB(31, 19, 0)
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 0, 2, 15, 1
+@@ -8634,12 +8788,14 @@ Move_DRAGON_CLAW:
+ 	createsprite gHorizontalLungeSpriteTemplate, ANIM_ATTACKER, 2, 6, 4
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 28, 528, 30, 13, 50, ANIM_ATTACKER
+ 	delay 2
++	animrumble 4
+ 	createvisualtask SoundTask_PlaySE1WithPanning, 5, SE_M_RAZOR_WIND, SOUND_PAN_TARGET
+ 	createsprite gClawSlashSpriteTemplate, ANIM_TARGET, 2, -10, -10, 0
+ 	createsprite gClawSlashSpriteTemplate, ANIM_TARGET, 2, -10, 10, 0
+ 	createsprite gShakeMonOrPlatformSpriteTemplate, ANIM_ATTACKER, 2, -4, 1, 10, 3, 1
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 32, 480, 20, 16, -46, ANIM_ATTACKER
+ 	delay 2
++	animrumble 2
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 33, 576, 20, 8, 42, ANIM_ATTACKER
+ 	delay 2
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 31, 400, 25, 11, -42, ANIM_ATTACKER
+@@ -8647,6 +8803,7 @@ Move_DRAGON_CLAW:
+ 	createsprite gHorizontalLungeSpriteTemplate, ANIM_ATTACKER, 2, 6, 4
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 28, 512, 25, 16, 46, ANIM_ATTACKER
+ 	delay 2
++	animrumble 4
+ 	createvisualtask SoundTask_PlaySE1WithPanning, 5, SE_M_RAZOR_WIND, SOUND_PAN_TARGET
+ 	createsprite gClawSlashSpriteTemplate, ANIM_TARGET, 2, 10, -10, 1
+ 	createsprite gClawSlashSpriteTemplate, ANIM_TARGET, 2, 10, 10, 1
+@@ -8655,6 +8812,7 @@ Move_DRAGON_CLAW:
+ 	delay 2
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 28, 528, 30, 13, 50, ANIM_ATTACKER
+ 	delay 2
++	animrumble 1
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 32, 480, 20, 16, -46, ANIM_ATTACKER
+ 	delay 2
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 33, 576, 20, 8, 42, ANIM_ATTACKER
+@@ -8666,6 +8824,7 @@ Move_DRAGON_CLAW:
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 33, 464, 30, 15, -50, ANIM_ATTACKER
+ 	createvisualtask AnimTask_BlendBattleAnimPal, 10, F_PAL_ATTACKER, 4, 8, 0, RGB(31, 19, 0)
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ DragonClawFireSpiral:
+ 	createsprite gFireSpinSpriteTemplate, ANIM_ATTACKER, 2, 0, 28, 528, 30, 13, 50, ANIM_ATTACKER
+@@ -8719,21 +8878,26 @@ Move_METEOR_MASH:
+ 	loadspritegfx ANIM_TAG_GOLD_STARS
+ 	loadspritegfx ANIM_TAG_IMPACT
+ 	loadspritegfx ANIM_TAG_HANDS_AND_FEET
++	animrumble 0
+ 	panse SE_M_BARRIER, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, +3, 0
+ 	fadetobg BG_COSMIC
+ 	waitbgfadein
+ 	waitforvisualfinish
++	animrumble 1
+ 	createsprite gMeteorMashStarSpriteTemplate, ANIM_TARGET, 3, -48, -64, 72, 32, 30
+ 	delay 10
+ 	createsprite gMeteorMashStarSpriteTemplate, ANIM_TARGET, 3, -112, -64, 8, 32, 30
+ 	delay 40
++	animrumble 2
+ 	createsprite gSpinningHandOrFootSpriteTemplate, ANIM_TARGET, 3, 0, 0, 0, 30
+ 	createsprite gMeteorMashStarSpriteTemplate, ANIM_TARGET, 3, -80, -64, 40, 32, 30
+ 	delay 20
++	animrumble 4
+ 	playsewithpan SE_M_VITAL_THROW2, SOUND_PAN_TARGET
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_TARGET, 3, 0, 0, ANIM_TARGET, 1
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 5, 0, 20, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	delay 10
+ 	restorebg
+ 	waitbgfadein
+@@ -8790,11 +8954,13 @@ Move_SUBSTITUTE:
+ Move_FRENZY_PLANT:
+ 	loadspritegfx ANIM_TAG_ROOTS
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	monbg ANIM_TARGET
+ 	splitbgprio ANIM_TARGET
+ 	setalpha 12, 8
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 0, F_PAL_BG, 2, 0, 5, RGB_BLACK
+ 	waitforvisualfinish
++	animrumble 2
+ 	createsprite gFrenzyPlantRootSpriteTemplate, ANIM_ATTACKER, 2, 10, 8, 2, 0, 0, 100
+ 	playsewithpan SE_M_SCRATCH, SOUND_PAN_ATTACKER
+ 	delay 5
+@@ -8810,6 +8976,7 @@ Move_FRENZY_PLANT:
+ 	createsprite gFrenzyPlantRootSpriteTemplate, ANIM_ATTACKER, 2, 50, 8, 0, 0, 0, 85
+ 	playsewithpan SE_M_SCRATCH, +21
+ 	delay 5
++	animrumble 3
+ 	createsprite gFrenzyPlantRootSpriteTemplate, ANIM_ATTACKER, 2, 60, -8, -2, 0, 1, 85
+ 	playsewithpan SE_M_SCRATCH, +42
+ 	delay 5
+@@ -8822,6 +8989,7 @@ Move_FRENZY_PLANT:
+ 	createsprite gFrenzyPlantRootSpriteTemplate, ANIM_ATTACKER, 2, 85, -16, -6, 0, 2, 75
+ 	playsewithpan SE_M_SCRATCH, SOUND_PAN_TARGET
+ 	delay 5
++	animrumble 4
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_ATTACKER, 2, -10, -10, ANIM_TARGET, 3
+ 	playsewithpan SE_M_DOUBLE_SLAP, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon, 3, ANIM_TARGET, 8, 0, 20, 1
+@@ -8841,6 +9009,7 @@ Move_FRENZY_PLANT:
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_ATTACKER, 2, 0, 10, ANIM_TARGET, 1
+ 	playsewithpan SE_M_DOUBLE_SLAP, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 0, F_PAL_BG, 2, 5, 0, RGB_BLACK
+ 	waitforvisualfinish
+ 	clearmonbg ANIM_TARGET
+@@ -9082,6 +9251,7 @@ Move_BLAST_BURN:
+ 	loadspritegfx ANIM_TAG_IMPACT
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 8
++	animrumble 2
+ 	playsewithpan SE_M_SACRED_FIRE, SOUND_PAN_ATTACKER
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -32, 0, 24, 0, 0, 0
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -20, -10, 24, 0, 0, 0
+@@ -9092,6 +9262,7 @@ Move_BLAST_BURN:
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, 0, 16, 24, 0, 0, 0
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -20, 10, 24, 0, 0, 0
+ 	delay 25
++	animrumble 3
+ 	playsewithpan SE_M_FLAME_WHEEL2, SOUND_PAN_ATTACKER
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -64, 0, 24, 0, 0, 0
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 6, -40, -20, 24, 0, 0, 0
+@@ -9104,6 +9275,7 @@ Move_BLAST_BURN:
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -40, 20, 24, 0, 0, 0
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	delay 25
++	animrumble 4
+ 	playsewithpan SE_M_FLAME_WHEEL2, SOUND_PAN_ATTACKER
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -96, 0, 24, 0, 0, 0
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 6, -60, -30, 24, 0, 0, 0
+@@ -9118,6 +9290,7 @@ Move_BLAST_BURN:
+ 	createsprite gFirePlumeSpriteTemplate, ANIM_ATTACKER, 2, -60, 30, 24, 0, 0, 0
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_DEF_PARTNER
+ 	blendoff
+ 	end
+@@ -9125,33 +9298,49 @@ Move_BLAST_BURN:
+ Move_ROCK_TOMB:
+ 	loadspritegfx ANIM_TAG_X_SIGN
+ 	loadspritegfx ANIM_TAG_ROCKS
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 2, 0, 10, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	createsprite gRockTombRockSpriteTemplate, ANIM_TARGET, 2, 20, 12, 64, 114, 0
+ 	delay 8
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 0, 2, 3, 1
+ 	playsewithpan SE_M_STRENGTH, SOUND_PAN_TARGET
+-	delay 8
++	delay 4
++	animrumble 0
++	delay 2
+ 	createsprite gRockTombRockSpriteTemplate, ANIM_TARGET, 2, -20, 12, 64, 98, 0
+ 	delay 8
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 0, 2, 3, 1
+ 	playsewithpan SE_M_STRENGTH, SOUND_PAN_TARGET
+-	delay 8
++	delay 4
++	animrumble 0
++	delay 2
+ 	createsprite gRockTombRockSpriteTemplate, ANIM_TARGET, 66, 3, 6, 64, 82, 0
+ 	delay 8
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 0, 2, 3, 1
+ 	playsewithpan SE_M_STRENGTH, SOUND_PAN_TARGET
+-	delay 8
++	delay 4
++	animrumble 0
++	delay 2
+ 	createsprite gRockTombRockSpriteTemplate, ANIM_TARGET, 2, -3, 13, 64, 66, 0
+ 	delay 8
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 0, 2, 3, 1
+ 	playsewithpan SE_M_STRENGTH, SOUND_PAN_TARGET
+-	delay 24
++	delay 8
++	animrumble 0
++	delay 14
++	animrumble 4
+ 	playsewithpan SE_M_HYPER_BEAM, SOUND_PAN_TARGET
+ 	createsprite gRedXSpriteTemplate, ANIM_TARGET, 5, ANIM_TARGET, 50
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 3, 0, 20, 1
+ 	createvisualtask AnimTask_ShakeBattlePlatforms, 2, 2, 0, 10, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	end
+ 
+ Move_SILVER_WIND:
+@@ -9282,6 +9471,7 @@ Move_ROCK_BLAST:
+ Move_OVERHEAT:
+ 	loadspritegfx ANIM_TAG_SMALL_EMBER
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 18
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 1, 0, 5, RGB(28, 0, 0)
+@@ -9292,12 +9482,14 @@ Move_OVERHEAT:
+ 	delay 1
+ 	createvisualtask AnimTask_CopyPalFadedToUnfaded, 5, 0
+ 	delay 1
++	animrumble 2
+ 	playsewithpan SE_M_DRAGON_RAGE, SOUND_PAN_ATTACKER
+ 	createvisualtask AnimTask_CopyPalUnfadedToBackup, 5, 1, 0
+ 	delay 1
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_ATTACKER, 1, 0, 13, RGB(28, 0, 0)
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 2, 0, 15, 1
+ 	waitforvisualfinish
++	animrumble 3
+ 	playsewithpan SE_M_FLAME_WHEEL2, SOUND_PAN_ATTACKER
+ 	createsprite gOverheatFlameSpriteTemplate, ANIM_ATTACKER, 2, 1, 0, 30, 25, -20
+ 	createsprite gOverheatFlameSpriteTemplate, ANIM_ATTACKER, 2, 1, 32, 30, 25, -20
+@@ -9327,6 +9519,7 @@ Move_OVERHEAT:
+ 	createsprite gOverheatFlameSpriteTemplate, ANIM_ATTACKER, 66, 1, 224, 30, 25, 10
+ 	delay 5
+ 	waitforvisualfinish
++	animrumble 4
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_TARGET, 3, -5, 3, ANIM_TARGET, 0
+ 	playsewithpan SE_M_FIRE_PUNCH, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_TARGET, 10, 0, 25, 1
+@@ -9341,9 +9534,11 @@ Move_OVERHEAT:
+ 	playsewithpan SE_M_FIRE_PUNCH, SOUND_PAN_TARGET
+ 	createvisualtask AnimTask_CopyPalFadedToUnfaded, 5, 1
+ 	delay 1
++	animrumble 2
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_ATTACKER, -1, 0, 13, RGB(18, 18, 18)
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_ATTACKER, 3, 0, 15, 1
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_CopyPalUnfadedFromBackup, 5, 0, 1
+ 	delay 1
+ 	createsprite gSimplePaletteBlendSpriteTemplate, ANIM_ATTACKER, 2, F_PAL_BG, 1, 5, 0, RGB(28, 0, 0)
+@@ -9365,13 +9560,16 @@ Move_HYDRO_CANNON:
+ 	loadspritegfx ANIM_TAG_WATER_IMPACT
+ 	monbg ANIM_DEF_PARTNER
+ 	setalpha 12, 8
++	animrumble 2
+ 	playsewithpan SE_M_SURF, SOUND_PAN_ATTACKER
+ 	createsprite gHydroCannonChargeSpriteTemplate, ANIM_TARGET, 2
+ 	delay 10
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	delay 30
++	animrumble 3
+ 	panse SE_M_HYDRO_PUMP, SOUND_PAN_ATTACKER, SOUND_PAN_TARGET, +2, 0
+ 	call HydroCannonBeam
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon, 5, ANIM_TARGET, 10, 0, 40, 1
+ 	createsprite gWaterHitSplatSpriteTemplate, ANIM_TARGET, 2, 0, 0, ANIM_TARGET, 0
+ 	call HydroCannonBeam
+@@ -9385,6 +9583,7 @@ Move_HYDRO_CANNON:
+ 	call HydroCannonBeam
+ 	createsprite gWaterHitSplatSpriteTemplate, ANIM_TARGET, 2, 0, 0, ANIM_TARGET, 0
+ 	waitforvisualfinish
++	animrumble 0
+ 	createvisualtask AnimTask_InvertScreenColor, 2, 257, 257, 257
+ 	waitforvisualfinish
+ 	clearmonbg ANIM_DEF_PARTNER
+@@ -9525,6 +9724,7 @@ Move_WATER_PULSE:
+ 
+ Move_PSYCHO_BOOST:
+ 	loadspritegfx ANIM_TAG_CIRCLE_OF_LIGHT
++	animrumble 0
+ 	monbg ANIM_ATK_PARTNER
+ 	fadetobg BG_PSYCHIC
+ 	waitbgfadeout
+@@ -9536,15 +9736,19 @@ Move_PSYCHO_BOOST:
+ 	splitbgprio ANIM_ATTACKER
+ 	setalpha 8, 8
+ 	delay 10
++	animrumble 2
+ 	createvisualtask AnimTask_ShakeMon, 2, ANIM_ATTACKER, 3, 0, 240, 0
+ 	loopsewithpan SE_M_PSYBEAM2, SOUND_PAN_ATTACKER, 14, 10
+ 	createsprite gPsychoBoostOrbSpriteTemplate, ANIM_ATTACKER, 2
+ 	delay 110
++	animrumble 3
+ 	loopsewithpan SE_M_PSYBEAM2, SOUND_PAN_ATTACKER, 7, 10
+ 	waitforvisualfinish
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, -8, 1, 24, 1
+ 	playsewithpan SE_M_LEER, SOUND_PAN_TARGET
+ 	waitforvisualfinish
++	animrumble 0
+ 	clearmonbg ANIM_ATK_PARTNER
+ 	blendoff
+ 	call UnsetPsychicBackground
+@@ -9592,6 +9796,7 @@ Move_DOOM_DESIRE:
+ 
+ Move_SKY_UPPERCUT:
+ 	loadspritegfx ANIM_TAG_IMPACT
++	animrumble 0
+ 	monbg ANIM_DEF_PARTNER
+ 	splitbgprio ANIM_TARGET
+ 	fadetobg BG_IN_AIR
+@@ -9601,8 +9806,10 @@ Move_SKY_UPPERCUT:
+ 	waitbgfadein
+ 	setalpha 12, 8
+ 	delay 38
++	animrumble 2
+ 	createsprite gSlideMonToOffsetSpriteTemplate, ANIM_ATTACKER, 2, 0, 28, 0, 0, 5
+ 	delay 4
++	animrumble 4
+ 	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 4, 0, 6, 1
+ 	playsewithpan SE_M_VITAL_THROW2, SOUND_PAN_TARGET
+ 	createsprite gBasicHitSplatSpriteTemplate, ANIM_TARGET, 3, -28, 28, ANIM_TARGET, 1
+@@ -9622,6 +9829,7 @@ Move_SKY_UPPERCUT:
+ 	createsprite gSlideMonToOffsetSpriteTemplate, ANIM_ATTACKER, 2, 1, -26, 16, 1, 4
+ 	delay 4
+ 	createvisualtask AnimTask_ShakeMonInPlace, 2, ANIM_TARGET, 0, 3, 6, 1
++	animrumble 0
+ 	delay 30
+ 	createsprite gSlideMonToOriginalPosSpriteTemplate, ANIM_ATTACKER, 2, 0, 0, 6
+ 	delay 4
+diff --git a/data/battle_scripts_1.s b/data/battle_scripts_1.s
+index 00a40fbbb..65c403c2e 100644
+--- a/data/battle_scripts_1.s
++++ b/data/battle_scripts_1.s
+@@ -3211,6 +3211,7 @@ BattleScript_DamagingWeatherLoop::
+ 	orword gHitMarker, HITMARKER_IGNORE_BIDE | HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_PASSIVE_DAMAGE | HITMARKER_GRUDGE
+ 	effectivenesssound
+ 	hitanimation BS_ATTACKER
++	rumbledmg BS_ATTACKER
+ 	healthbarupdate BS_ATTACKER
+ 	datahpupdate BS_ATTACKER
+ 	tryfaintmon BS_ATTACKER
+@@ -3264,6 +3265,7 @@ BattleScript_SafeguardEnds::
+ 
+ BattleScript_LeechSeedTurnDrain::
+ 	playanimation BS_ATTACKER, B_ANIM_LEECH_SEED_DRAIN, sB_ANIM_ARG1
++	rumble 4
+ 	orword gHitMarker, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_PASSIVE_DAMAGE
+ 	healthbarupdate BS_ATTACKER
+ 	datahpupdate BS_ATTACKER
+@@ -3807,6 +3809,7 @@ BattleScript_DoSelfConfusionDmg::
+ 	hitanimation BS_ATTACKER
+ 	waitstate
+ 	orword gHitMarker, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_PASSIVE_DAMAGE
++	rumbledmg BS_ATTACKER
+ 	healthbarupdate BS_ATTACKER
+ 	datahpupdate BS_ATTACKER
+ 	resultmessage
+@@ -3940,6 +3943,7 @@ BattleScript_MoveEffectRecoil::
+ 	jumpifability BS_ATTACKER, ABILITY_ROCK_HEAD, BattleScript_RecoilEnd
+ BattleScript_DoRecoil::
+ 	orword gHitMarker, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_PASSIVE_DAMAGE
++	rumbledmg BS_ATTACKER
+ 	healthbarupdate BS_ATTACKER
+ 	datahpupdate BS_ATTACKER
+ 	printstring STRINGID_PKMNHITWITHRECOIL
+diff --git a/include/rumble.h b/include/rumble.h
+new file mode 100644
+index 000000000..56501946b
+--- /dev/null
++++ b/include/rumble.h
+@@ -0,0 +1,58 @@
++#ifndef GUARD_RUMBLE_H
++#define GUARD_RUMBLE_H
++
++#include "global.h"
++
++struct Pokemon;
++
++#define RUMBLE_GPIO_BIT   (1 << 3)
++
++// PWM motor strength levels (60Hz VBlank duty cycle)
++#define RUMBLE_PWR_OFF    0  //   0%
++#define RUMBLE_PWR_LIGHT  1  // ~33% duty (1 frame ON, 2 frames OFF)
++#define RUMBLE_PWR_HALF   2  //  50% duty (1 frame ON, 1 frame OFF)
++#define RUMBLE_PWR_HIGH   3  //  80% duty (4 frames ON, 1 frame OFF)
++#define RUMBLE_PWR_FULL   4  // 100% duty (continuous MAX motor strength)
++
++// Rumble duration presets (in frames at ~60fps)
++#define RUMBLE_NONE       0
++#define RUMBLE_TINY       2
++#define RUMBLE_ESCAPE     3
++#define RUMBLE_LIGHT      4
++#define RUMBLE_SWITCH     6
++#define RUMBLE_NORMAL     6
++#define RUMBLE_LEVELUP    8
++#define RUMBLE_LEDGE      10
++#define RUMBLE_MEDIUM     10
++#define RUMBLE_CUT        12
++#define RUMBLE_EVO_FLASH  12
++#define RUMBLE_BOULDER    14
++#define RUMBLE_SHINY      14
++#define RUMBLE_STRONG     16
++#define RUMBLE_FAINT      20
++#define RUMBLE_PLAYER_KO  26
++#define RUMBLE_CATCH      24
++
++extern volatile u8 gRumbleGpioBit;
++extern volatile u8 gGpioRtcBusy;
++
++void RumbleInit(void);
++void RumbleStart(u8 duration);
++void RumbleStartPower(u8 duration, u8 power);
++void RumbleStop(void);
++void RumbleFrame(void);
++void RumbleResetBattleState(void);
++void RumbleNotifyPlayerMonEntered(void);
++void RumbleOnWildMonAppear(struct Pokemon *mon);
++void RumbleStartMoveAnim(u16 move, s32 damage, u16 targetMaxHp, u16 flags, u8 critMultiplier, u8 attacker, u8 target);
++void RumbleStartStatusAnim(u8 statusAnimId, u8 battler);
++void RumbleStartBattleTableAnim(u8 tableId);
++void RumbleSetAnimPower(u8 power);
++void RumbleAnimImpactSpike(u8 frames, u8 power);
++void RumbleStopMoveAnim(void);
++void RumbleStartOhkoDrain(void);
++void RumbleOnAttack(u16 move, s32 damage, u16 targetMaxHp, u16 flags, u8 critMultiplier);
++void RumbleOnSelfDamage(s32 damage, u16 maxHp);
++void RumblePulseLowHP(void);
++
++#endif // GUARD_RUMBLE_H
+diff --git a/src/battle_anim.c b/src/battle_anim.c
+index fb2817af9..f18137b74 100644
+--- a/src/battle_anim.c
++++ b/src/battle_anim.c
+@@ -17,6 +17,7 @@
+ #include "sprite.h"
+ #include "task.h"
+ #include "constants/battle_anim.h"
++#include "rumble.h"
+ 
+ /*
+     This file handles the commands for the macros defined in
+@@ -76,6 +77,7 @@ static void Cmd_visible(void);
+ static void Cmd_teamattack_moveback(void);
+ static void Cmd_teamattack_movefwd(void);
+ static void Cmd_stopsound(void);
++static void Cmd_animrumble(void);
+ 
+ static void RunAnimScriptCommand(void);
+ static void Task_UpdateMonBg(u8 taskId);
+@@ -165,6 +167,7 @@ static void (*const sScriptCmdTable[])(void) =
+     Cmd_teamattack_moveback,  // 0x2D
+     Cmd_teamattack_movefwd,   // 0x2E
+     Cmd_stopsound,            // 0x2F
++    Cmd_animrumble,           // 0x30
+ };
+ 
+ void ClearBattleAnimationVars(void)
+@@ -203,6 +206,10 @@ void DoMoveAnim(u16 move)
+     gBattleAnimAttacker = gBattlerAttacker;
+     gBattleAnimTarget = gBattlerTarget;
+     LaunchBattleAnimation(gBattleAnims_Moves, move, TRUE);
++    if (gMain.inBattle)
++        RumbleStartMoveAnim(move, gBattleMoveDamage, gBattleMons[gBattleAnimTarget].maxHP, gMoveResultFlags, gCritMultiplier, gBattleAnimAttacker, gBattleAnimTarget);
++    else if (IsContest())
++        RumbleStartPower(10, RUMBLE_PWR_HALF);
+ }
+ 
+ void LaunchBattleAnimation(const u8 *const animsTable[], u16 tableId, bool8 isMoveAnim)
+@@ -524,6 +531,7 @@ static void Cmd_end(void)
+             UpdateOamPriorityInAllHealthboxes(1);
+         }
+         gAnimScriptActive = FALSE;
++        RumbleStopMoveAnim();
+     }
+ }
+ 
+@@ -1839,3 +1847,10 @@ static void Cmd_stopsound(void)
+     m4aMPlayStop(&gMPlayInfo_SE2);
+     sBattleAnimScriptPtr++;
+ }
++
++static void Cmd_animrumble(void)
++{
++    sBattleAnimScriptPtr++;
++    RumbleSetAnimPower(sBattleAnimScriptPtr[0]);
++    sBattleAnimScriptPtr++;
++}
+diff --git a/src/battle_anim_fire.c b/src/battle_anim_fire.c
+index 6a9b3a7fa..242e3b321 100644
+--- a/src/battle_anim_fire.c
++++ b/src/battle_anim_fire.c
+@@ -7,6 +7,8 @@
+ #include "util.h"
+ #include "task.h"
+ #include "trig.h"
++#include "main.h"
++#include "rumble.h"
+ 
+ static void AnimFireSpiralInward(struct Sprite *);
+ static void AnimFireSpread(struct Sprite *);
+@@ -1352,6 +1354,13 @@ void AnimTask_ShakeTargetInPattern(u8 taskId)
+         gTasks[taskId].tShakeOffset = gBattleAnimArgs[1];
+         gTasks[taskId].tVertical = gBattleAnimArgs[2];
+         gTasks[taskId].tPatternId = gBattleAnimArgs[3];
++        if (gMain.inBattle && gBattleMoveDamage > 0)
++        {
++            s32 impactFrames = gBattleAnimArgs[0];
++            if (impactFrames < 4) impactFrames = 4;
++            if (impactFrames > 60) impactFrames = 60;
++            RumbleAnimImpactSpike((u8)impactFrames, RUMBLE_PWR_FULL);
++        }
+     }
+     gTasks[taskId].tShakeNum++;
+ 
+diff --git a/src/battle_anim_mon_movement.c b/src/battle_anim_mon_movement.c
+index a8a129c20..dc645c321 100644
+--- a/src/battle_anim_mon_movement.c
++++ b/src/battle_anim_mon_movement.c
+@@ -4,6 +4,8 @@
+ #include "sprite.h"
+ #include "task.h"
+ #include "trig.h"
++#include "main.h"
++#include "rumble.h"
+ 
+ static void AnimTask_ShakeMon_Step(u8 taskId);
+ static void AnimTask_ShakeMon2_Step(u8 taskId);
+@@ -106,6 +108,13 @@ void AnimTask_ShakeMon(u8 taskId)
+     gTasks[taskId].data[3] = gBattleAnimArgs[4];
+     gTasks[taskId].data[4] = gBattleAnimArgs[1];
+     gTasks[taskId].data[5] = gBattleAnimArgs[2];
++    if (gMain.inBattle && gBattleMoveDamage > 0 && (gBattleAnimArgs[0] == ANIM_TARGET || gBattleAnimArgs[0] == ANIM_DEF_PARTNER))
++    {
++        s32 impactFrames = gBattleAnimArgs[3] * (gBattleAnimArgs[4] + 1);
++        if (impactFrames < 4) impactFrames = 4;
++        if (impactFrames > 60) impactFrames = 60;
++        RumbleAnimImpactSpike((u8)impactFrames, RUMBLE_PWR_FULL);
++    }
+     gTasks[taskId].func = AnimTask_ShakeMon_Step;
+     gTasks[taskId].func(taskId);
+ }
+@@ -207,6 +216,13 @@ void AnimTask_ShakeMon2(u8 taskId)
+     gTasks[taskId].data[3] = gBattleAnimArgs[4];
+     gTasks[taskId].data[4] = gBattleAnimArgs[1];
+     gTasks[taskId].data[5] = gBattleAnimArgs[2];
++    if (gMain.inBattle && gBattleMoveDamage > 0 && (gBattleAnimArgs[0] == ANIM_TARGET || gBattleAnimArgs[0] == ANIM_DEF_PARTNER))
++    {
++        s32 impactFrames = gBattleAnimArgs[3] * (gBattleAnimArgs[4] + 1);
++        if (impactFrames < 4) impactFrames = 4;
++        if (impactFrames > 60) impactFrames = 60;
++        RumbleAnimImpactSpike((u8)impactFrames, RUMBLE_PWR_FULL);
++    }
+     gTasks[taskId].func = AnimTask_ShakeMon2_Step;
+     gTasks[taskId].func(taskId);
+ }
+@@ -266,6 +282,13 @@ void AnimTask_ShakeMonInPlace(u8 taskId)
+     gTasks[taskId].data[4] = gBattleAnimArgs[4];
+     gTasks[taskId].data[5] = gBattleAnimArgs[1] * 2;
+     gTasks[taskId].data[6] = gBattleAnimArgs[2] * 2;
++    if (gMain.inBattle && gBattleMoveDamage > 0 && (gBattleAnimArgs[0] == ANIM_TARGET || gBattleAnimArgs[0] == ANIM_DEF_PARTNER))
++    {
++        s32 impactFrames = gBattleAnimArgs[3] * (gBattleAnimArgs[4] + 1);
++        if (impactFrames < 4) impactFrames = 4;
++        if (impactFrames > 60) impactFrames = 60;
++        RumbleAnimImpactSpike((u8)impactFrames, RUMBLE_PWR_FULL);
++    }
+     gTasks[taskId].func = AnimTask_ShakeMonInPlace_Step;
+     gTasks[taskId].func(taskId);
+ }
+diff --git a/src/battle_anim_status_effects.c b/src/battle_anim_status_effects.c
+index ca69f109c..2dd3de8d3 100644
+--- a/src/battle_anim_status_effects.c
++++ b/src/battle_anim_status_effects.c
+@@ -10,6 +10,7 @@
+ #include "util.h"
+ #include "constants/battle_anim.h"
+ #include "constants/rgb.h"
++#include "rumble.h"
+ 
+ extern const struct CompressedSpriteSheet gBattleAnimPicTable[];
+ extern const struct CompressedSpritePalette gBattleAnimPaletteTable[];
+@@ -547,6 +548,7 @@ void LaunchStatusAnimation(u8 battler, u8 statusAnimId)
+     gBattleAnimAttacker = battler;
+     gBattleAnimTarget = battler;
+     LaunchBattleAnimation(gBattleAnims_StatusConditions, statusAnimId, FALSE);
++    RumbleStartStatusAnim(statusAnimId, battler);
+     taskId = CreateTask(Task_DoStatusAnimation, 10);
+     gTasks[taskId].data[0] = battler;
+ }
+diff --git a/src/battle_anim_throw.c b/src/battle_anim_throw.c
+index 22bd41fd2..f16c7ab3a 100755
+--- a/src/battle_anim_throw.c
++++ b/src/battle_anim_throw.c
+@@ -21,6 +21,7 @@
+ #include "constants/moves.h"
+ #include "constants/songs.h"
+ #include "constants/rgb.h"
++#include "rumble.h"
+ 
+ // iwram
+ COMMON_DATA u32 gMonShrinkDuration = 0;
+@@ -857,6 +858,7 @@ static void SpriteCB_Ball_Throw(struct Sprite *sprite)
+     u16 targetX = sprite->sTargetXArg;
+     u16 targetY = sprite->sTargetYArg;
+ 
++    RumbleStart(RUMBLE_NORMAL);
+     sprite->sOffsetX = sprite->x;
+     sprite->sTargetX = targetX;
+     sprite->sOffsetY = sprite->y;
+@@ -1048,15 +1050,19 @@ static void SpriteCB_Ball_Bounce_Step(struct Sprite *sprite)
+             {
+             case 1:
+                 PlaySE(SE_BALL_BOUNCE_1);
++                RumbleStartPower(6, RUMBLE_PWR_FULL);
+                 break;
+             case 2:
+                 PlaySE(SE_BALL_BOUNCE_2);
++                RumbleStartPower(5, RUMBLE_PWR_HIGH);
+                 break;
+             case 3:
+                 PlaySE(SE_BALL_BOUNCE_3);
++                RumbleStartPower(4, RUMBLE_PWR_HALF);
+                 break;
+             default:
+                 PlaySE(SE_BALL_BOUNCE_4);
++                RumbleStartPower(3, RUMBLE_PWR_LIGHT);
+                 break;
+             }
+         }
+@@ -1117,6 +1123,7 @@ static void SpriteCB_Ball_Wobble(struct Sprite *sprite)
+         gBattleSpritesDataPtr->animationData->ballSubpx = 0;
+         sprite->callback = SpriteCB_Ball_Wobble_Step;
+         PlaySE(SE_BALL);
++        RumbleStart(RUMBLE_NORMAL);
+     }
+ }
+ 
+@@ -1272,6 +1279,7 @@ static void SpriteCB_Ball_Wobble_Step(struct Sprite *sprite)
+                 StartSpriteAffineAnim(sprite, BALL_ROTATE_RIGHT);
+ 
+             PlaySE(SE_BALL);
++            RumbleStart(RUMBLE_NORMAL);
+         }
+         break;
+     }
+@@ -1317,6 +1325,7 @@ static void SpriteCB_Ball_Capture_Step(struct Sprite *sprite)
+     if (sprite->sTimer == 40)
+     {
+         PlaySE(SE_RG_BALL_CLICK);
++        RumbleStart(RUMBLE_CATCH);
+         BlendPalettes(0x10000 << sprite->oam.paletteNum, 6, RGB_BLACK);
+         MakeCaptureStars(sprite);
+     }
+@@ -1469,6 +1478,7 @@ static void SpriteCB_Ball_Release_Step(struct Sprite *sprite)
+ {
+     u8 ballId;
+ 
++    RumbleStart(RUMBLE_LIGHT);
+     StartSpriteAnim(sprite, 1);
+     StartSpriteAffineAnim(sprite, 0);
+     sprite->callback = SpriteCB_Ball_Release_Wait;
+@@ -1525,6 +1535,7 @@ static void SpriteCB_Ball_Block(struct Sprite *sprite)
+ {
+     s32 i;
+ 
++    RumbleStart(RUMBLE_LIGHT);
+     sprite->x += sprite->x2;
+     sprite->y += sprite->y2;
+     sprite->y2 = 0;
+@@ -2325,6 +2336,7 @@ static void Task_ShinyStars(u8 taskId)
+                 pan = 63;
+ 
+             PlaySE12WithPanning(SE_SHINY, pan);
++            RumbleStart(RUMBLE_SHINY);
+         }
+     }
+ 
+diff --git a/src/battle_arena.c b/src/battle_arena.c
+index f452ed4ec..58d968f53 100644
+--- a/src/battle_arena.c
++++ b/src/battle_arena.c
+@@ -20,6 +20,7 @@
+ #include "text.h"
+ #include "util.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ #include "constants/battle_arena.h"
+ #include "constants/battle_string_ids.h"
+ #include "constants/battle_frontier.h"
+@@ -439,6 +440,7 @@ u8 BattleArena_ShowJudgmentWindow(u8 *state)
+         break;
+     case 4:
+         PlaySE(SE_ARENA_TIMEUP1);
++        RumbleStartPower(6, RUMBLE_PWR_HALF);
+         ShowJudgmentSprite(80, 40, ARENA_CATEGORY_MIND, B_POSITION_PLAYER_LEFT);
+         ShowJudgmentSprite(160, 40, ARENA_CATEGORY_MIND, B_POSITION_OPPONENT_LEFT);
+         BattleStringExpandPlaceholdersToDisplayedString(gText_Judgment);
+@@ -448,6 +450,7 @@ u8 BattleArena_ShowJudgmentWindow(u8 *state)
+         break;
+     case 5:
+         PlaySE(SE_ARENA_TIMEUP1);
++        RumbleStartPower(6, RUMBLE_PWR_HALF);
+         ShowJudgmentSprite(80, 56, ARENA_CATEGORY_SKILL, B_POSITION_PLAYER_LEFT);
+         ShowJudgmentSprite(160, 56, ARENA_CATEGORY_SKILL, B_POSITION_OPPONENT_LEFT);
+         BattleStringExpandPlaceholdersToDisplayedString(gText_Judgment);
+@@ -457,6 +460,7 @@ u8 BattleArena_ShowJudgmentWindow(u8 *state)
+         break;
+     case 6:
+         PlaySE(SE_ARENA_TIMEUP1);
++        RumbleStartPower(6, RUMBLE_PWR_HALF);
+         ShowJudgmentSprite(80, 72, ARENA_CATEGORY_BODY, B_POSITION_PLAYER_LEFT);
+         ShowJudgmentSprite(160, 72, ARENA_CATEGORY_BODY, B_POSITION_OPPONENT_LEFT);
+         BattleStringExpandPlaceholdersToDisplayedString(gText_Judgment);
+@@ -466,6 +470,7 @@ u8 BattleArena_ShowJudgmentWindow(u8 *state)
+         break;
+     case 7:
+         PlaySE(SE_ARENA_TIMEUP2);
++        RumbleStartPower(18, RUMBLE_PWR_FULL);
+         if (gBattleTextBuff1[0] > gBattleTextBuff2[0])
+         {
+             result = ARENA_RESULT_PLAYER_WON;
+diff --git a/src/battle_controller_opponent.c b/src/battle_controller_opponent.c
+index 21431053e..812a59b8b 100644
+--- a/src/battle_controller_opponent.c
++++ b/src/battle_controller_opponent.c
+@@ -33,6 +33,7 @@
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
+ #include "trainer_hill.h"
++#include "rumble.h"
+ 
+ static void OpponentHandleGetMonData(void);
+ static void OpponentHandleGetRawMonData(void);
+@@ -387,7 +388,10 @@ static void TryShinyAnimAfterMonAnim(void)
+     if (gSprites[gBattlerSpriteIds[gActiveBattler]].x2 == 0
+         && !gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].triedShinyMonAnim
+         && !gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].finishedShinyMonAnim)
++    {
++        RumbleOnWildMonAppear(&gEnemyParty[gBattlerPartyIndexes[gActiveBattler]]);
+         TryShinyAnimation(gActiveBattler, &gEnemyParty[gBattlerPartyIndexes[gActiveBattler]]);
++    }
+ 
+     if (gSprites[gBattlerSpriteIds[gActiveBattler]].callback == SpriteCallbackDummy
+      && gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].finishedShinyMonAnim)
+diff --git a/src/battle_controller_player.c b/src/battle_controller_player.c
+index 4b564ad14..ac1333f43 100644
+--- a/src/battle_controller_player.c
++++ b/src/battle_controller_player.c
+@@ -35,6 +35,7 @@
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
+ #include "constants/rgb.h"
++#include "rumble.h"
+ 
+ static void PlayerHandleGetMonData(void);
+ static void PlayerHandleSetMonData(void);
+@@ -2228,6 +2229,7 @@ static void PlayerHandleReturnMonToBall(void)
+ {
+     if (!gBattleBufferA[gActiveBattler][1])
+     {
++        RumbleStartPower(RUMBLE_SWITCH, RUMBLE_PWR_HALF);
+         gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].animationState = 0;
+         gBattlerControllerFuncs[gActiveBattler] = DoSwitchOutAnimation;
+     }
+@@ -2420,6 +2422,7 @@ static void PlayerHandleFaintAnimation(void)
+             gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].animationState = 0;
+             HandleLowHpMusicChange(&gPlayerParty[gBattlerPartyIndexes[gActiveBattler]], gActiveBattler);
+             PlaySE12WithPanning(SE_FAINT, SOUND_PAN_ATTACKER);
++            RumbleStartPower(RUMBLE_PLAYER_KO, RUMBLE_PWR_HALF);
+             gSprites[gBattlerSpriteIds[gActiveBattler]].sSpeedX = 0;
+             gSprites[gBattlerSpriteIds[gActiveBattler]].sSpeedY = 5;
+             gSprites[gBattlerSpriteIds[gActiveBattler]].callback = SpriteCB_FaintSlideAnim;
+diff --git a/src/battle_gfx_sfx_util.c b/src/battle_gfx_sfx_util.c
+index 7047aaabc..3573f5fe6 100644
+--- a/src/battle_gfx_sfx_util.c
++++ b/src/battle_gfx_sfx_util.c
+@@ -15,6 +15,7 @@
+ #include "constants/moves.h"
+ #include "task.h"
+ #include "sprite.h"
++#include "rumble.h"
+ #include "sound.h"
+ #include "party_menu.h"
+ #include "m4a.h"
+@@ -483,6 +484,7 @@ bool8 TryHandleLaunchBattleTableAnimation(u8 activeBattler, u8 atkBattler, u8 de
+     gBattleAnimTarget = defBattler;
+     gBattleSpritesDataPtr->animationData->animArg = argument;
+     LaunchBattleAnimation(gBattleAnims_General, tableId, FALSE);
++    RumbleStartBattleTableAnim(tableId);
+     taskId = CreateTask(Task_ClearBitWhenBattleTableAnimDone, 10);
+     gTasks[taskId].tBattlerId = activeBattler;
+     gBattleSpritesDataPtr->healthBoxesData[gTasks[taskId].tBattlerId].animFromTableActive = 1;
+diff --git a/src/battle_main.c b/src/battle_main.c
+index 6aa9fc190..a612540cc 100644
+--- a/src/battle_main.c
++++ b/src/battle_main.c
+@@ -60,6 +60,7 @@
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
+ #include "cable_club.h"
++#include "rumble.h"
+ 
+ extern const struct BgTemplate gBattleBgTemplates[];
+ extern const struct WindowTemplate *const gBattleWindowTemplates[];
+@@ -587,6 +588,7 @@ const u8 *const gStatusConditionStringsTable[][2] =
+ 
+ void CB2_InitBattle(void)
+ {
++    RumbleResetBattleState();
+     MoveSaveBlocks_ResetHeap();
+     AllocateBattleResources();
+     AllocateBattleSpritesData();
+diff --git a/src/battle_pike.c b/src/battle_pike.c
+index 790c4088c..d1f4f8e3d 100644
+--- a/src/battle_pike.c
++++ b/src/battle_pike.c
+@@ -20,6 +20,7 @@
+ #include "constants/layouts.h"
+ #include "constants/rgb.h"
+ #include "constants/trainers.h"
++#include "rumble.h"
+ #include "constants/moves.h"
+ #include "constants/party_menu.h"
+ #include "constants/battle_pike.h"
+@@ -976,6 +977,7 @@ static bool8 TryInflictRandomStatus(void)
+             break;
+     }
+ 
++    RumbleStartPower(14, RUMBLE_PWR_HIGH);
+     return TRUE;
+ }
+ 
+diff --git a/src/battle_pyramid.c b/src/battle_pyramid.c
+index 3f0aab247..63c2e383c 100644
+--- a/src/battle_pyramid.c
++++ b/src/battle_pyramid.c
+@@ -20,6 +20,7 @@
+ #include "start_menu.h"
+ #include "string_util.h"
+ #include "trainer_see.h"
++#include "rumble.h"
+ #include "main.h"
+ #include "load_save.h"
+ #include "script.h"
+@@ -1134,7 +1135,10 @@ static void UpdatePyramidLightRadius(void)
+                 if (gSaveBlock2Ptr->frontier.pyramidLightRadius >= 120)
+                     gSaveBlock2Ptr->frontier.pyramidLightRadius = 120;
+                 else
++                {
+                     PlaySE(gSpecialVar_0x8007);
++                    RumbleStartPower(14, RUMBLE_PWR_HALF);
++                }
+                 gSpecialVar_Result++;
+             }
+             break;
+diff --git a/src/battle_script_commands.c b/src/battle_script_commands.c
+index 17486a0e9..a4490e78f 100644
+--- a/src/battle_script_commands.c
++++ b/src/battle_script_commands.c
+@@ -51,6 +51,7 @@
+ #include "constants/rgb.h"
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
++#include "rumble.h"
+ 
+ extern const u8 *const gBattleScriptsForMoveEffects[];
+ 
+@@ -325,6 +326,8 @@ static void Cmd_removeattackerstatus1(void);
+ static void Cmd_finishaction(void);
+ static void Cmd_finishturn(void);
+ static void Cmd_trainerslideout(void);
++static void Cmd_rumble(void);
++static void Cmd_rumbledmg(void);
+ 
+ void (*const gBattleScriptingCommandsTable[])(void) =
+ {
+@@ -576,7 +579,9 @@ void (*const gBattleScriptingCommandsTable[])(void) =
+     Cmd_removeattackerstatus1,                   //0xF5
+     Cmd_finishaction,                            //0xF6
+     Cmd_finishturn,                              //0xF7
+-    Cmd_trainerslideout                          //0xF8
++    Cmd_trainerslideout,                         //0xF8
++    Cmd_rumble,                                  //0xF9
++    Cmd_rumbledmg                                //0xFA
+ };
+ 
+ struct StatFractions
+@@ -1747,6 +1752,8 @@ static void Cmd_attackanimation(void)
+ 
+     if ((gHitMarker & HITMARKER_NO_ANIMATIONS) && (gCurrentMove != MOVE_TRANSFORM && gCurrentMove != MOVE_SUBSTITUTE))
+     {
++        if (!(gMoveResultFlags & MOVE_RESULT_NO_EFFECT) && gBattleMoveDamage > 0 && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
++            RumbleOnAttack(gCurrentMove, gBattleMoveDamage, gBattleMons[gBattlerTarget].maxHP, gMoveResultFlags, gCritMultiplier);
+         BattleScriptPush(gBattlescriptCurrInstr + 1);
+         gBattlescriptCurrInstr = BattleScript_Pausex20;
+         gBattleScripting.animTurn++;
+@@ -1813,6 +1820,18 @@ static void Cmd_healthbarupdate(void)
+     {
+         gActiveBattler = GetBattlerForBattleScript(gBattlescriptCurrInstr[1]);
+ 
++        if (gBattleMoveDamage > 0 && !(gHitMarker & HITMARKER_PASSIVE_DAMAGE))
++        {
++            bool8 isOhko = (gMoveResultFlags & MOVE_RESULT_ONE_HIT_KO)
++                        || (gBattleMons[gActiveBattler].hp == gBattleMons[gActiveBattler].maxHP
++                            && gBattleMoveDamage >= gBattleMons[gActiveBattler].hp);
++
++            if (isOhko)
++                RumbleStartOhkoDrain();
++            else if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER)
++                RumbleOnAttack(gCurrentMove, gBattleMoveDamage, gBattleMons[gActiveBattler].maxHP, gMoveResultFlags, gCritMultiplier);
++        }
++
+         if (gBattleMons[gActiveBattler].status2 & STATUS2_SUBSTITUTE && gDisableStructs[gActiveBattler].substituteHP && !(gHitMarker & HITMARKER_IGNORE_SUBSTITUTE))
+         {
+             PrepareStringBattle(STRINGID_SUBSTITUTEDAMAGED, gActiveBattler);
+@@ -2054,6 +2073,7 @@ static void Cmd_resultmessage(void)
+ 
+     if (gMoveResultFlags & MOVE_RESULT_MISSED && (!(gMoveResultFlags & MOVE_RESULT_DOESNT_AFFECT_FOE) || gBattleCommunication[MISS_TYPE] > B_MSG_AVOIDED_ATK))
+     {
++        RumbleStart(RUMBLE_TINY);
+         stringId = gMissStringIds[gBattleCommunication[MISS_TYPE]];
+         gBattleCommunication[MSG_DISPLAY] = 1;
+     }
+@@ -3001,6 +3021,8 @@ static void Cmd_tryfaintmon(void)
+         if (!(gAbsentBattlerFlags & gBitTable[gActiveBattler])
+          && gBattleMons[gActiveBattler].hp == 0)
+         {
++            if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT)
++                RumbleStart(RUMBLE_FAINT);
+             gHitMarker |= HITMARKER_FAINTED(gActiveBattler);
+             BattleScriptPush(gBattlescriptCurrInstr + 7);
+             gBattlescriptCurrInstr = BS_ptr;
+@@ -5565,6 +5587,8 @@ static void Cmd_hitanimation(void)
+     }
+     else if (!(gHitMarker & HITMARKER_IGNORE_SUBSTITUTE) || !(gBattleMons[gActiveBattler].status2 & STATUS2_SUBSTITUTE) || gDisableStructs[gActiveBattler].substituteHP == 0)
+     {
++        if (gMultiHitCounter > 0)
++            RumbleStartPower(6, (gCritMultiplier > 1) ? RUMBLE_PWR_FULL : RUMBLE_PWR_HIGH);
+         BtlController_EmitHitAnimation(B_COMM_TO_CONTROLLER);
+         MarkBattlerForControllerExec(gActiveBattler);
+         gBattlescriptCurrInstr += 2;
+@@ -5925,6 +5949,7 @@ static void Cmd_drawlvlupbox(void)
+ {
+     if (gBattleScripting.drawlvlupboxState == 0)
+     {
++        RumbleStart(RUMBLE_LEVELUP);
+         // If the Pokémon getting exp is not in-battle then
+         // slide out a banner with their name and icon on it.
+         // Otherwise skip ahead.
+@@ -6250,9 +6275,14 @@ static void Cmd_buffermovetolearn(void)
+ static void Cmd_jumpifplayerran(void)
+ {
+     if (TryRunFromBattle(gBattlerFainted))
++    {
+         gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
++    }
+     else
++    {
++        RumbleStart(RUMBLE_ESCAPE);
+         gBattlescriptCurrInstr += 5;
++    }
+ }
+ 
+ static void Cmd_hpthresholds(void)
+@@ -10347,3 +10377,16 @@ static void Cmd_trainerslideout(void)
+ 
+     gBattlescriptCurrInstr += 2;
+ }
++
++static void Cmd_rumble(void)
++{
++    RumbleStart(gBattlescriptCurrInstr[1]);
++    gBattlescriptCurrInstr += 2;
++}
++
++static void Cmd_rumbledmg(void)
++{
++    u8 battler = GetBattlerForBattleScript(gBattlescriptCurrInstr[1]);
++    RumbleOnSelfDamage(gBattleMoveDamage, gBattleMons[battler].maxHP);
++    gBattlescriptCurrInstr += 2;
++}
+diff --git a/src/battle_transition.c b/src/battle_transition.c
+index 03ed10c5f..ab548c7bb 100644
+--- a/src/battle_transition.c
++++ b/src/battle_transition.c
+@@ -20,6 +20,7 @@
+ #include "task.h"
+ #include "trig.h"
+ #include "util.h"
++#include "rumble.h"
+ #include "constants/field_effects.h"
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
+@@ -1559,6 +1560,7 @@ static bool8 Kyogre_PaletteFlash(struct Task *task)
+         u16 offset = task->tTimer % 30;
+         offset /= 3;
+         LoadPalette(&sKyogre1_Palette[offset * 16], BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(3, RUMBLE_PWR_HALF);
+     }
+     if (++task->tTimer > 58)
+     {
+@@ -1575,6 +1577,7 @@ static bool8 Kyogre_PaletteBrighten(struct Task *task)
+     {
+         s16 offset = task->tTimer / 5;
+         LoadPalette(&sKyogre2_Palette[offset * 16], BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(5, RUMBLE_PWR_HIGH);
+     }
+     if (++task->tTimer > 68)
+     {
+@@ -1589,6 +1592,7 @@ static bool8 Kyogre_PaletteBrighten(struct Task *task)
+ static bool8 WeatherDuo_FadeOut(struct Task *task)
+ {
+     BeginNormalPaletteFade(PALETTES_OBJECTS | (1 << 15), 1, 0, 16, RGB_BLACK);
++    RumbleStartPower(16, RUMBLE_PWR_FULL);
+     task->tState++;
+     return FALSE;
+ }
+@@ -1616,6 +1620,8 @@ static bool8 PatternWeave_Blend1(struct Task *task)
+     {
+         task->tBlendTarget2++;
+         task->tBlendDelay = 2;
++        if (task->func != Task_BigPokeball)
++            RumbleStartPower(3, RUMBLE_PWR_HALF);
+     }
+     sTransitionData->BLDALPHA = BLDALPHA_BLEND(task->tBlendTarget2, task->tBlendTarget1);
+     if (task->tBlendTarget2 > 15)
+@@ -1659,6 +1665,8 @@ static bool8 PatternWeave_FinishAppear(struct Task *task)
+ 
+     if (task->tAmplitude <= 0)
+     {
++        if (task->func != Task_BigPokeball)
++            RumbleStartPower(12, RUMBLE_PWR_HIGH);
+         task->tState++;
+         task->tRadius = DISPLAY_HEIGHT;
+         task->tRadiusDelta = 1 << 8;
+@@ -1705,6 +1713,8 @@ static bool8 PatternWeave_CircularMask(struct Task *task)
+     SetCircularMask(gScanlineEffectRegBuffers[0], DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2, task->tRadius);
+     if (task->tRadius == 0)
+     {
++        if (task->func != Task_BigPokeball)
++            RumbleStartPower(12, RUMBLE_PWR_FULL);
+         SetVBlankCallback(NULL);
+         DmaStop(0);
+         FadeScreenBlack();
+@@ -3393,6 +3403,7 @@ static bool8 Groudon_PaletteFlash(struct Task *task)
+     {
+         u16 offset = (task->tTimer % 30) / 3;
+         LoadPalette(&sGroudon1_Palette[offset * 16], BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(3, RUMBLE_PWR_HALF);
+     }
+     if (++task->tTimer > 58)
+     {
+@@ -3409,6 +3420,7 @@ static bool8 Groudon_PaletteBrighten(struct Task *task)
+     {
+         s16 offset = task->tTimer / 5;
+         LoadPalette(&sGroudon2_Palette[offset * 16], BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(5, RUMBLE_PWR_HIGH);
+     }
+     if (++task->tTimer > 68)
+     {
+@@ -3480,6 +3492,7 @@ static bool8 Rayquaza_PaletteFlash(struct Task *task)
+         u16 value = task->tTimer / 4;
+         const u16 *palPtr = &sRayquaza_Palette[(value + 5) * 16];
+         LoadPalette(palPtr, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(4, RUMBLE_PWR_HIGH);
+     }
+     if (++task->tTimer > 40)
+     {
+@@ -3528,6 +3541,7 @@ static bool8 Rayquaza_TriRing(struct Task *task)
+         u16 value = task->tTimer / 3;
+         const u16 *palPtr = &sRayquaza_Palette[(value + 0) * 16];
+         LoadPalette(palPtr, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
++        RumbleStartPower(4, RUMBLE_PWR_FULL);
+     }
+     if (++task->tTimer >= 40)
+     {
+@@ -4367,7 +4381,10 @@ static bool8 FrontierLogoWave_Main(struct Task *task)
+     {
+         // Blend logo into view
+         if (task->tBlendTarget2 < 16)
++        {
+             task->tBlendTarget2++;
++            RumbleStartPower(3, RUMBLE_PWR_HALF);
++        }
+         else if (task->tBlendTarget1 > 0)
+             task->tBlendTarget1--;
+ 
+@@ -4463,6 +4480,7 @@ static bool8 FrontierSquares_Init(struct Task *task)
+     task->tPosY = 0;
+     task->tRowPos = 0;
+     task->tShrinkDelay = 10;
++    RumbleStartPower(10, RUMBLE_PWR_HIGH);
+ 
+     task->tState++;
+     return FALSE;
+diff --git a/src/berry_blender.c b/src/berry_blender.c
+index 6a9b19644..4c94910ab 100644
+--- a/src/berry_blender.c
++++ b/src/berry_blender.c
+@@ -20,6 +20,7 @@
+ #include "link_rfu.h"
+ #include "item_menu_icons.h"
+ #include "berry.h"
++#include "rumble.h"
+ #include "item.h"
+ #include "string_util.h"
+ #include "international_string_util.h"
+@@ -2021,16 +2022,19 @@ static void CreateScoreSymbolSprite(u16 cmd, u8 arrowId)
+         StartSpriteAnim(&gSprites[spriteId], SCOREANIM_BEST_FLASH);
+         gSprites[spriteId].callback = SpriteCB_ScoreSymbolBest;
+         PlaySE(SE_ICE_STAIRS);
++        RumbleStartPower(8, RUMBLE_PWR_FULL);
+     }
+     else if (cmd == LINKCMD_BLENDER_SCORE_GOOD)
+     {
+         StartSpriteAnim(&gSprites[spriteId], SCOREANIM_GOOD);
+         PlaySE(SE_SUCCESS);
++        RumbleStartPower(5, RUMBLE_PWR_HALF);
+     }
+     else if (cmd == LINKCMD_BLENDER_SCORE_MISS)
+     {
+         StartSpriteAnim(&gSprites[spriteId], SCOREANIM_MISS);
+         PlaySE(SE_FAILURE);
++        RumbleStartPower(4, RUMBLE_PWR_LIGHT);
+     }
+     CreateParticleSprites();
+ }
+diff --git a/src/bike.c b/src/bike.c
+index d8a3d1ab5..e3e7fba86 100644
+--- a/src/bike.c
++++ b/src/bike.c
+@@ -9,6 +9,7 @@
+ #include "sound.h"
+ #include "constants/map_types.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ 
+ // this file's functions
+ static void MovePlayerOnMachBike(u8, u16, u16);
+@@ -235,6 +236,7 @@ static void MachBikeTransition_TrySpeedUp(u8 direction)
+         {
+             // we did not hit anything that can slow us down, so perform the advancement callback depending on the bikeFrameCounter and try to increase the mach bike's speed.
+             sMachBikeSpeedCallbacks[gPlayerAvatar.bikeFrameCounter](direction);
++            RumbleStartPower(3, RUMBLE_PWR_HALF);
+             gPlayerAvatar.bikeSpeed = gPlayerAvatar.bikeFrameCounter + (gPlayerAvatar.bikeFrameCounter >> 1); // same as dividing by 2, but compiler is insistent on >> 1
+             if (gPlayerAvatar.bikeFrameCounter < 2) // do not go faster than the last element in the mach bike array
+                 gPlayerAvatar.bikeFrameCounter++;
+@@ -269,6 +271,7 @@ static void MachBikeTransition_TrySlowDown(u8 direction)
+     else
+     {
+         sMachBikeSpeedCallbacks[gPlayerAvatar.bikeFrameCounter](direction);
++        RumbleStartPower(2, RUMBLE_PWR_LIGHT);
+     }
+ }
+ 
+@@ -566,6 +569,7 @@ static void AcroBikeTransition_Moving(u8 direction)
+     else
+     {
+         PlayerRideWaterCurrent(direction);
++        RumbleStartPower(3, RUMBLE_PWR_HALF);
+     }
+ }
+ 
+@@ -634,6 +638,7 @@ static void AcroBikeTransition_WheelieHoppingMoving(u8 direction)
+         }
+     }
+     PlayerMovingHoppingWheelie(direction);
++    RumbleStartPower(4, RUMBLE_PWR_HALF);
+ }
+ 
+ static void AcroBikeTransition_SideJump(u8 direction)
+@@ -659,6 +664,7 @@ static void AcroBikeTransition_SideJump(u8 direction)
+     }
+     playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
+     PlaySE(SE_BIKE_HOP);
++    RumbleStartPower(4, RUMBLE_PWR_HALF);
+     playerObjEvent->facingDirectionLocked = 1;
+     PlayerSetAnimId(GetJumpMovementAction(direction), COPY_MOVE_WALK);
+ }
+@@ -699,6 +705,7 @@ static void AcroBikeTransition_WheelieMoving(u8 direction)
+         return;
+     }
+     PlayerWheelieMove(direction);
++    RumbleStartPower(3, RUMBLE_PWR_HALF);
+     gPlayerAvatar.runningState = MOVING;
+ }
+ 
+@@ -733,6 +740,7 @@ static void AcroBikeTransition_WheelieRisingMoving(u8 direction)
+         return;
+     }
+     PlayerPopWheelieWhileMoving(direction);
++    RumbleStartPower(3, RUMBLE_PWR_HALF);
+     gPlayerAvatar.runningState = MOVING;
+ }
+ 
+@@ -756,6 +764,7 @@ static void AcroBikeTransition_WheelieLoweringMoving(u8 direction)
+         return;
+     }
+     PlayerEndWheelieWhileMoving(direction);
++    RumbleStartPower(3, RUMBLE_PWR_HALF);
+ }
+ 
+ void Bike_TryAcroBikeHistoryUpdate(u16 newKeys, u16 heldKeys)
+diff --git a/src/cable_car.c b/src/cable_car.c
+index 522ea01a9..114e69a85 100644
+--- a/src/cable_car.c
++++ b/src/cable_car.c
+@@ -20,6 +20,7 @@
+ #include "constants/event_object_movement.h"
+ #include "constants/event_objects.h"
+ #include "constants/rgb.h"
++#include "rumble.h"
+ #include "constants/songs.h"
+ #include "constants/weather.h"
+ 
+@@ -618,6 +619,8 @@ static void SpriteCB_Player(struct Sprite *sprite)
+         }
+ 
+         // Bounce up and down
++        if ((sCableCar->timer % 24) == 0)
++            RumbleStartPower(2, RUMBLE_PWR_LIGHT);
+         switch (sprite->sState)
+         {
+         case 0:
+diff --git a/src/contest.c b/src/contest.c
+index b73e23122..fd16938e5 100644
+--- a/src/contest.c
++++ b/src/contest.c
+@@ -20,6 +20,7 @@
+ #include "script.h"
+ #include "sound.h"
+ #include "sprite.h"
++#include "rumble.h"
+ #include "string_util.h"
+ #include "task.h"
+ #include "text.h"
+@@ -3823,12 +3824,14 @@ static void Task_UpdateAppealHearts(u8 taskId)
+         if (heartsDelta > 0)
+         {
+             PlaySE(SE_CONTEST_HEART);
++            RumbleStartPower(4, RUMBLE_PWR_HALF);
+             m4aMPlayImmInit(&gMPlayInfo_SE1);
+             m4aMPlayPitchControl(&gMPlayInfo_SE1, TRACKS_ALL, pitchMod * 256);
+         }
+         else
+         {
+             PlaySE(SE_BOO);
++            RumbleStartPower(6, RUMBLE_PWR_LIGHT);
+         }
+ 
+         if (!onSecondLine && newNumHearts == 0 && heartOffset == 0)
+diff --git a/src/egg_hatch.c b/src/egg_hatch.c
+index abf1aff84..1002b2a74 100644
+--- a/src/egg_hatch.c
++++ b/src/egg_hatch.c
+@@ -20,6 +20,7 @@
+ #include "malloc.h"
+ #include "dma3.h"
+ #include "gpu_regs.h"
++#include "rumble.h"
+ #include "bg.h"
+ #include "m4a.h"
+ #include "window.h"
+@@ -744,6 +745,7 @@ static void SpriteCB_Egg_Shake1(struct Sprite *sprite)
+         {
+             // First egg crack
+             PlaySE(SE_BALL);
++            RumbleStartPower(4, RUMBLE_PWR_LIGHT);
+             StartSpriteAnim(sprite, EGG_ANIM_CRACKED_1);
+             CreateRandomEggShardSprite();
+         }
+@@ -769,6 +771,7 @@ static void SpriteCB_Egg_Shake2(struct Sprite *sprite)
+             {
+                 // Second egg crack
+                 PlaySE(SE_BALL);
++                RumbleStartPower(6, RUMBLE_PWR_HALF);
+                 StartSpriteAnim(sprite, EGG_ANIM_CRACKED_2);
+             }
+         }
+@@ -799,6 +802,7 @@ static void SpriteCB_Egg_Shake3(struct Sprite *sprite)
+                 // This ineffectually sets the animation to the frame it's already using.
+                 // They likely meant to use the 3rd and final cracked frame of the egg, which goes unused as a result.
+                 PlaySE(SE_BALL);
++                RumbleStartPower(8, RUMBLE_PWR_HIGH);
+             #ifdef BUGFIX
+                 StartSpriteAnim(sprite, EGG_ANIM_CRACKED_3);
+             #else
+@@ -808,7 +812,10 @@ static void SpriteCB_Egg_Shake3(struct Sprite *sprite)
+                 CreateRandomEggShardSprite();
+             }
+             if (sprite->sTimer == 30)
++            {
+                 PlaySE(SE_BALL);
++                RumbleStartPower(6, RUMBLE_PWR_HIGH);
++            }
+         }
+     }
+ }
+@@ -843,6 +850,7 @@ static void SpriteCB_Egg_Hatch(struct Sprite *sprite)
+     {
+         // Screen is hidden by the fade to white, hide egg
+         PlaySE(SE_EGG_HATCH);
++        RumbleStartPower(20, RUMBLE_PWR_FULL);
+         sprite->invisible = TRUE;
+         sprite->callback = SpriteCB_Egg_Reveal;
+         sprite->sTimer = 0;
+diff --git a/src/event_object_movement.c b/src/event_object_movement.c
+index fb4c778f7..f7fc6e628 100644
+--- a/src/event_object_movement.c
++++ b/src/event_object_movement.c
+@@ -29,6 +29,7 @@
+ #include "constants/mauville_old_man.h"
+ #include "constants/trainer_types.h"
+ #include "constants/union_room.h"
++#include "rumble.h"
+ 
+ #define SPECIAL_LOCALIDS_START (min(LOCALID_CAMERA, \
+                                 min(LOCALID_PLAYER, \
+@@ -5477,6 +5478,8 @@ static u8 UpdateJumpAnim(struct ObjectEvent *objectEvent, struct Sprite *sprite,
+         objectEvent->landingJump = TRUE;
+         sprite->animPaused = TRUE;
+     }
++    if (objectEvent->isPlayer && sprite->sDistance == JUMP_DISTANCE_FAR && sprite->data[6] == 28)
++        RumbleStartPower(8, RUMBLE_PWR_HALF);
+     return result;
+ }
+ 
+diff --git a/src/evolution_scene.c b/src/evolution_scene.c
+index f09425720..575c73449 100644
+--- a/src/evolution_scene.c
++++ b/src/evolution_scene.c
+@@ -33,6 +33,7 @@
+ #include "constants/songs.h"
+ #include "constants/rgb.h"
+ #include "constants/items.h"
++#include "rumble.h"
+ 
+ extern struct Evolution gEvolutionTable[][EVOS_PER_MON];
+ 
+@@ -717,6 +718,8 @@ static void Task_EvolutionScene(u8 taskId)
+             sEvoStructPtr->delayTimer = 3;
+             if (!gTasks[sEvoGraphicsTaskId].isActive)
+                 gTasks[taskId].tState++;
++            else if ((gMain.vblankCounter1 % 12) == 0)
++                RumbleStart(RUMBLE_TINY);
+         }
+         break;
+     case EVOSTATE_SPARKLE_CIRCLE:
+@@ -726,6 +729,7 @@ static void Task_EvolutionScene(u8 taskId)
+     case EVOSTATE_SPARKLE_SPRAY:
+         if (!gTasks[sEvoGraphicsTaskId].isActive)
+         {
++            RumbleStart(RUMBLE_EVO_FLASH);
+             sEvoGraphicsTaskId = EvolutionSparkles_SprayAndFlash(gTasks[taskId].tPostEvoSpecies);
+             gTasks[taskId].tState++;
+         }
+@@ -757,6 +761,7 @@ static void Task_EvolutionScene(u8 taskId)
+     case EVOSTATE_SET_MON_EVOLVED:
+         if (IsCryFinished())
+         {
++            RumbleStart(RUMBLE_STRONG);
+             StringExpandPlaceholders(gStringVar4, gText_CongratsPkmnEvolved);
+             BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
+             PlayBGM(MUS_EVOLVED);
+diff --git a/src/field_effect.c b/src/field_effect.c
+index 5dcc4b3c0..fb92cf2f5 100644
+--- a/src/field_effect.c
++++ b/src/field_effect.c
+@@ -31,6 +31,7 @@
+ #include "constants/metatile_behaviors.h"
+ #include "constants/rgb.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ 
+ #define subsprite_table(ptr) {.subsprites = ptr, .subspriteCount = (sizeof ptr) / (sizeof(struct Subsprite))}
+ 
+@@ -1154,6 +1155,7 @@ static void PokeballGlowEffect_PlaceBalls(struct Sprite *sprite)
+         sprite->sCounter++;
+         sprite->sNumMons--;
+         PlaySE(SE_BALL);
++        RumbleStartPower(5, RUMBLE_PWR_HALF);
+     }
+     if (sprite->sNumMons == 0)
+     {
+@@ -1505,6 +1507,7 @@ static bool8 FallWarpEffect_Fall(struct Task *task)
+     if (sprite->y2 >= 0)
+     {
+         PlaySE(SE_M_STRENGTH);
++        RumbleStartPower(16, RUMBLE_PWR_FULL);
+         objectEvent->triggerGroundEffectsOnStop = 1;
+         objectEvent->landingJump = 1;
+         sprite->y2 = 0;
+@@ -1873,6 +1876,7 @@ static bool8 WaterfallFieldEffect_WaitForShowMon(struct Task *task, struct Objec
+ static bool8 WaterfallFieldEffect_RideUp(struct Task *task, struct ObjectEvent *objectEvent)
+ {
+     ObjectEventSetHeldMovement(objectEvent, GetWalkSlowMovementAction(DIR_NORTH));
++    RumbleStartPower(16, RUMBLE_PWR_HALF);
+     task->tState++;
+     return FALSE;
+ }
+@@ -1938,6 +1942,7 @@ static bool8 DiveFieldEffect_TryWarp(struct Task *task)
+     // Wait for show mon first
+     if (!FieldEffectActiveListContains(FLDEFF_FIELD_MOVE_SHOW_MON))
+     {
++        RumbleStartPower(14, RUMBLE_PWR_HALF);
+         TryDoDiveWarp(&mapPosition, gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior);
+         DestroyTask(FindTaskIdByFunc(Task_UseDive));
+         FieldEffectActiveListRemove(FLDEFF_USE_DIVE);
+@@ -1990,6 +1995,7 @@ static bool8 LavaridgeGymB1FWarpEffect_Launch(struct Task *task, struct ObjectEv
+     gFieldEffectArguments[3] = sprite->oam.priority;
+     FieldEffectStart(FLDEFF_ASH_LAUNCH);
+     PlaySE(SE_M_EXPLOSION);
++    RumbleStartPower(16, RUMBLE_PWR_FULL);
+     task->data[0]++;
+     return TRUE;
+ }
+@@ -3242,6 +3248,7 @@ static void FlyOutFieldEffect_BirdSwoopDown(struct Task *task)
+     {
+         task->tState++;
+         PlaySE(SE_M_FLY);
++        RumbleStartPower(12, RUMBLE_PWR_HALF);
+         StartFlyBirdSwoopDown(task->tBirdSpriteId);
+     }
+ }
+@@ -3542,7 +3549,10 @@ static void FlyInFieldEffect_JumpOffBird(struct Task *task)
+     sprite->y2 = sYPositions[task->tTimer];
+ 
+     if ((++task->tTimer) >= (int)ARRAY_COUNT(sYPositions))
++    {
++        RumbleStartPower(8, RUMBLE_PWR_HALF);
+         task->tState++;
++    }
+ }
+ 
+ static void FlyInFieldEffect_FieldMovePose(struct Task *task)
+@@ -3671,6 +3681,9 @@ static void Task_DeoxysRockCameraShake(u8 taskId)
+             SetCameraPanning(0, -tShake);
+         else
+             SetCameraPanning(0, tShake);
++
++        if (tShake > 0)
++            RumbleStartPower(3, (tShake >= 3) ? RUMBLE_PWR_FULL : RUMBLE_PWR_HALF);
+     }
+     UpdateCameraPanning();
+     if (tShake == 0)
+@@ -3720,6 +3733,7 @@ static void DestroyDeoxysRockEffect_RockFragments(s16 *data, u8 taskId)
+         BeginNormalPaletteFade(PALETTES_BG, 0, 0x10, 0, RGB_WHITE);
+         CreateDeoxysRockFragments(sprite);
+         PlaySE(SE_THUNDER);
++        RumbleStartPower(24, RUMBLE_PWR_FULL);
+         StartEndingDeoxysRockCameraShake(tCameraTaskId);
+         tTimer = 0;
+         tState++;
+diff --git a/src/field_player_avatar.c b/src/field_player_avatar.c
+index 5c38a815e..5a0611439 100644
+--- a/src/field_player_avatar.c
++++ b/src/field_player_avatar.c
+@@ -29,6 +29,7 @@
+ #include "constants/moves.h"
+ #include "constants/songs.h"
+ #include "constants/trainer_types.h"
++#include "rumble.h"
+ 
+ #define NUM_FORCED_MOVEMENTS 18
+ #define NUM_ACRO_BIKE_COLLISIONS 5
+@@ -741,6 +742,7 @@ static bool8 TryPushBoulder(s16 x, s16 y, u8 direction)
+             if (GetCollisionAtCoords(&gObjectEvents[objectEventId], x, y, direction) == COLLISION_NONE
+              && MetatileBehavior_IsNonAnimDoor(MapGridGetMetatileBehaviorAt(x, y)) == FALSE)
+             {
++                RumbleStartPower(RUMBLE_BOULDER, RUMBLE_PWR_FULL);
+                 StartStrengthAnim(objectEventId, direction);
+                 return TRUE;
+             }
+@@ -1860,6 +1862,7 @@ static bool8 Fishing_GotBite(struct Task *task)
+ {
+     AlignFishingAnimationFrames();
+     AddTextPrinterParameterized(0, FONT_NORMAL, gText_OhABite, 0, 17, 0, NULL);
++    RumbleStartPower(10, RUMBLE_PWR_FULL);
+     task->tStep++;
+     task->tFrameCounter = 0;
+     return FALSE;
+diff --git a/src/field_special_scene.c b/src/field_special_scene.c
+index ccb15f02b..2f667e25b 100644
+--- a/src/field_special_scene.c
++++ b/src/field_special_scene.c
+@@ -18,6 +18,7 @@
+ #include "constants/field_specials.h"
+ #include "constants/songs.h"
+ #include "constants/metatile_labels.h"
++#include "rumble.h"
+ 
+ // Most of the boxes in the moving truck are map tiles, with the
+ // exception of three boxes that are map events that jostle around
+@@ -105,6 +106,11 @@ static void Task_Truck1(u8 taskId)
+ 
+     cameraYpan = GetTruckCameraBobbingY(tTimer);
+     SetCameraPanning(cameraXpan, cameraYpan);
++
++    if (yBox1 != 0 || yBox2 != 0 || yBox3 != 0 || cameraYpan < 0)
++        RumbleStartPower(8, RUMBLE_PWR_HIGH);
++    else if (cameraYpan > 0)
++        RumbleStartPower(2, RUMBLE_PWR_LIGHT);
+ }
+ 
+ #undef tTimer
+@@ -146,6 +152,13 @@ static void Task_Truck2(u8 taskId)
+         SetObjectEventSpritePosByLocalIdAndMap(LOCALID_TRUCK_BOX_BOTTOM_L, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, BOX2_X_OFFSET - cameraXpan, BOX2_Y_OFFSET + yBox2);
+         yBox3 = GetTruckBoxYMovement(tTimerVertical) * 4;
+         SetObjectEventSpritePosByLocalIdAndMap(LOCALID_TRUCK_BOX_BOTTOM_R, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, BOX3_X_OFFSET - cameraXpan, BOX3_Y_OFFSET + yBox3);
++
++        if (cameraXpan != 0)
++            RumbleStartPower(5, RUMBLE_PWR_HALF);
++        else if (yBox1 != 0 || yBox2 != 0 || yBox3 != 0 || cameraYpan < 0)
++            RumbleStartPower(8, RUMBLE_PWR_HIGH);
++        else if (cameraYpan > 0)
++            RumbleStartPower(2, RUMBLE_PWR_LIGHT);
+     }
+ }
+ 
+@@ -174,6 +187,9 @@ static void Task_Truck3(u8 taskId)
+        SetObjectEventSpritePosByLocalIdAndMap(LOCALID_TRUCK_BOX_TOP,      gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, BOX1_X_OFFSET - cameraXpan, BOX1_Y_OFFSET + cameraYpan);
+        SetObjectEventSpritePosByLocalIdAndMap(LOCALID_TRUCK_BOX_BOTTOM_L, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, BOX2_X_OFFSET - cameraXpan, BOX2_Y_OFFSET + cameraYpan);
+        SetObjectEventSpritePosByLocalIdAndMap(LOCALID_TRUCK_BOX_BOTTOM_R, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, BOX3_X_OFFSET - cameraXpan, BOX3_Y_OFFSET + cameraYpan);
++
++       if (cameraXpan != 0)
++           RumbleStartPower(4, RUMBLE_PWR_HALF);
+    }
+ }
+ 
+@@ -237,6 +253,7 @@ static void Task_HandleTruckSequence(u8 taskId)
+         if (tTimer == 90)
+         {
+             PlaySE(SE_TRUCK_UNLOAD);
++            RumbleStartPower(12, RUMBLE_PWR_HALF);
+             tTimer = 0;
+             tState = 5;
+         }
+@@ -250,6 +267,7 @@ static void Task_HandleTruckSequence(u8 taskId)
+             MapGridSetMetatileIdAt(4 + MAP_OFFSET, 3 + MAP_OFFSET, METATILE_InsideOfTruck_ExitLight_Bottom);
+             DrawWholeMapView();
+             PlaySE(SE_TRUCK_DOOR);
++            RumbleStartPower(10, RUMBLE_PWR_FULL);
+             DestroyTask(taskId);
+             UnlockPlayerFieldControls();
+         }
+diff --git a/src/field_specials.c b/src/field_specials.c
+index 98384d52a..d311ccde2 100644
+--- a/src/field_specials.c
++++ b/src/field_specials.c
+@@ -20,6 +20,7 @@
+ #include "international_string_util.h"
+ #include "item_icon.h"
+ #include "link.h"
++#include "rumble.h"
+ #include "list_menu.h"
+ #include "main.h"
+ #include "mystery_gift.h"
+@@ -1477,6 +1478,7 @@ void ShakeCamera(void)
+     gTasks[taskId].tVerticalPan = gSpecialVar_0x8004;
+     SetCameraPanningCallback(NULL);
+     PlaySE(SE_M_STRENGTH);
++    RumbleStartPower(8, RUMBLE_PWR_HIGH);
+ }
+ 
+ static void Task_ShakeCamera(u8 taskId)
+@@ -1486,11 +1488,22 @@ static void Task_ShakeCamera(u8 taskId)
+     tDelayCounter++;
+     if (tDelayCounter % tDelay == 0)
+     {
++        s16 amp;
++        u8 pwr;
++        u8 dur;
++
+         tDelayCounter = 0;
+         tNumShakes--;
+         tHorizontalPan = -tHorizontalPan;
+         tVerticalPan = -tVerticalPan;
+         SetCameraPanning(tHorizontalPan, tVerticalPan);
++
++        amp = (tHorizontalPan < 0 ? -tHorizontalPan : tHorizontalPan)
++            + (tVerticalPan < 0 ? -tVerticalPan : tVerticalPan);
++        pwr = (amp >= 4) ? RUMBLE_PWR_FULL : ((amp >= 2) ? RUMBLE_PWR_HIGH : RUMBLE_PWR_HALF);
++        dur = (tDelay > 20) ? 20 : (u8)(tDelay + 1);
++        RumbleStartPower(dur, pwr);
++
+         if (tNumShakes == 0)
+         {
+             StopCameraShake(taskId);
+diff --git a/src/field_tasks.c b/src/field_tasks.c
+index a9d11b2d7..264fa4ca0 100644
+--- a/src/field_tasks.c
++++ b/src/field_tasks.c
+@@ -20,6 +20,7 @@
+ #include "constants/items.h"
+ #include "constants/songs.h"
+ #include "constants/metatile_labels.h"
++#include "rumble.h"
+ 
+ /*  This file handles some persistent tasks that run in the overworld.
+  *  - Task_RunTimeBasedEvents: Periodically updates local time and RTC events. Also triggers ambient cries.
+@@ -710,6 +711,7 @@ static void SootopolisGymIcePerStepCallback(u8 taskId)
+             x = tIceX;
+             y = tIceY;
+             PlaySE(SE_ICE_CRACK);
++            RumbleStartPower(4, RUMBLE_PWR_LIGHT);
+             MapGridSetMetatileIdAt(x, y, METATILE_SootopolisGym_Ice_Cracked);
+             CurrentMapDrawMetatileAt(x, y);
+             MarkIcePuzzleCoordVisited(x - MAP_OFFSET, y - MAP_OFFSET);
+@@ -727,6 +729,7 @@ static void SootopolisGymIcePerStepCallback(u8 taskId)
+             x = tIceX;
+             y = tIceY;
+             PlaySE(SE_ICE_BREAK);
++            RumbleStartPower(10, RUMBLE_PWR_HIGH);
+             MapGridSetMetatileIdAt(x, y, METATILE_SootopolisGym_Ice_Broken);
+             CurrentMapDrawMetatileAt(x, y);
+             tState = 1;
+diff --git a/src/field_weather_effect.c b/src/field_weather_effect.c
+index 10ce1bc37..bc993fe16 100644
+--- a/src/field_weather_effect.c
++++ b/src/field_weather_effect.c
+@@ -8,6 +8,7 @@
+ #include "script.h"
+ #include "constants/weather.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ #include "sound.h"
+ #include "sprite.h"
+ #include "task.h"
+@@ -1258,9 +1259,15 @@ static void UpdateThunderSound(void)
+                 return;
+ 
+             if (Random() & 1)
++            {
+                 PlaySE(SE_THUNDER);
++                RumbleStartPower(18, RUMBLE_PWR_HIGH);
++            }
+             else
++            {
+                 PlaySE(SE_THUNDER2);
++                RumbleStartPower(14, RUMBLE_PWR_HALF);
++            }
+ 
+             gWeatherPtr->thunderEnqueued = FALSE;
+         }
+diff --git a/src/fldeff_cut.c b/src/fldeff_cut.c
+index 0fd9263e5..3538518e6 100644
+--- a/src/fldeff_cut.c
++++ b/src/fldeff_cut.c
+@@ -22,6 +22,7 @@
+ #include "constants/field_effects.h"
+ #include "constants/songs.h"
+ #include "constants/metatile_labels.h"
++#include "rumble.h"
+ 
+ extern struct MapPosition gPlayerFacingPosition;
+ 
+@@ -642,6 +643,7 @@ void FixLongGrassMetatilesWindowBottom(s16 x, s16 y)
+ static void StartCutTreeFieldEffect(void)
+ {
+     PlaySE(SE_M_CUT);
++    RumbleStartPower(RUMBLE_CUT, RUMBLE_PWR_FULL);
+     FieldEffectActiveListRemove(FLDEFF_USE_CUT_ON_TREE);
+     ScriptContext_Enable();
+ }
+diff --git a/src/fldeff_dig.c b/src/fldeff_dig.c
+index c3ab989cd..6dad63d91 100644
+--- a/src/fldeff_dig.c
++++ b/src/fldeff_dig.c
+@@ -8,6 +8,7 @@
+ #include "party_menu.h"
+ #include "sprite.h"
+ #include "constants/field_effects.h"
++#include "rumble.h"
+ 
+ // static functions
+ static void FieldCallback_Dig(void);
+@@ -53,10 +54,12 @@ static void StartDigFieldEffect(void)
+     FieldEffectActiveListRemove(FLDEFF_USE_DIG);
+     if (ShouldDoBrailleDigEffect())
+     {
++        RumbleStartPower(16, RUMBLE_PWR_FULL);
+         DoBrailleDigEffect();
+     }
+     else
+     {
++        RumbleStartPower(14, RUMBLE_PWR_HIGH);
+         taskId = CreateTask(Task_UseDigEscapeRopeOnField, 8);
+         gTasks[taskId].data[0] = 0;
+     }
+diff --git a/src/fldeff_misc.c b/src/fldeff_misc.c
+index 513cd13e7..c8e49d28c 100644
+--- a/src/fldeff_misc.c
++++ b/src/fldeff_misc.c
+@@ -22,6 +22,7 @@
+ #include "constants/metatile_behaviors.h"
+ #include "constants/metatile_labels.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ 
+ 
+ EWRAM_DATA struct MapPosition gPlayerFacingPosition = {0};
+@@ -1232,6 +1233,7 @@ static void Task_FieldPoisonEffect(u8 taskId)
+ void FldEffPoison_Start(void)
+ {
+     PlaySE(SE_FIELD_POISON);
++    RumbleStartPower(12, RUMBLE_PWR_HALF);
+     CreateTask(Task_FieldPoisonEffect, 80);
+ }
+ 
+diff --git a/src/fldeff_rocksmash.c b/src/fldeff_rocksmash.c
+index 27689b02e..8e5ee845f 100644
+--- a/src/fldeff_rocksmash.c
++++ b/src/fldeff_rocksmash.c
+@@ -18,6 +18,7 @@
+ #include "constants/field_effects.h"
+ #include "constants/map_types.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ 
+ static void Task_DoFieldMove_Init(u8 taskId);
+ static void Task_DoFieldMove_ShowMonAfterPose(u8 taskId);
+@@ -161,6 +162,7 @@ bool8 FldEff_UseRockSmash(void)
+ static void FieldMove_RockSmash(void)
+ {
+     PlaySE(SE_M_ROCK_THROW);
++    RumbleStartPower(16, RUMBLE_PWR_FULL);
+     FieldEffectActiveListRemove(FLDEFF_USE_ROCK_SMASH);
+     ScriptContext_Enable();
+ }
+diff --git a/src/hall_of_fame.c b/src/hall_of_fame.c
+index c9038ecf6..205a43b39 100644
+--- a/src/hall_of_fame.c
++++ b/src/hall_of_fame.c
+@@ -20,6 +20,7 @@
+ #include "bg.h"
+ #include "constants/game_stat.h"
+ #include "util.h"
++#include "rumble.h"
+ #include "string_util.h"
+ #include "m4a.h"
+ #include "international_string_util.h"
+@@ -603,6 +604,7 @@ static void Task_Hof_PrintMonInfoAfterAnimating(u8 taskId)
+     if (monSprite->callback == SpriteCallbackDummy)
+     {
+         monSprite->oam.affineMode = ST_OAM_AFFINE_OFF;
++        RumbleStartPower(8, RUMBLE_PWR_HALF);
+         HallOfFame_PrintMonInfo(currMon, 0, 14);
+         gTasks[taskId].tFrameCount = 120;
+         gTasks[taskId].func = Task_Hof_TryDisplayAnotherMon;
+@@ -648,6 +650,7 @@ static void Task_Hof_PaletteFadeAndPrintWelcomeText(u8 taskId)
+ 
+     HallOfFame_PrintWelcomeText(0, 15);
+     PlaySE(SE_APPLAUSE);
++    RumbleStartPower(24, RUMBLE_PWR_HIGH);
+     gTasks[taskId].tFrameCount = 400;
+     gTasks[taskId].func = Task_Hof_DoConfetti;
+ }
+diff --git a/src/intro.c b/src/intro.c
+index 549acc4b7..48ccf8f4a 100644
+--- a/src/intro.c
++++ b/src/intro.c
+@@ -20,6 +20,7 @@
+ #include "trig.h"
+ #include "intro.h"
+ #include "graphics.h"
++#include "rumble.h"
+ #include "sound.h"
+ #include "util.h"
+ #include "title_screen.h"
+@@ -1932,6 +1933,7 @@ static void Task_Scene3_Groudon(u8 taskId)
+             tScreenY = 41;
+             tDelay = 16;
+             PlayCryInternal(SPECIES_GROUDON, 0, 100, CRY_PRIORITY_NORMAL, CRY_MODE_NORMAL);
++            RumbleStartPower(22, RUMBLE_PWR_HIGH);
+             tState++;
+         }
+         break;
+@@ -2134,6 +2136,7 @@ static void Task_Scene3_Kyogre(u8 taskId)
+                 tDelay = 1;
+                 tState++;
+                 PlayCryInternal(SPECIES_KYOGRE, 0, 120, CRY_PRIORITY_NORMAL, CRY_MODE_NORMAL);
++                RumbleStartPower(22, RUMBLE_PWR_HIGH);
+             }
+         }
+         break;
+@@ -2653,6 +2656,7 @@ static void Task_RayquazaAttack(u8 taskId)
+             {
+                 spriteId = CreateSprite(&sSpriteTemplate_RayquazaOrb, 120, 88, 15);
+                 PlaySE(SE_INTRO_BLAST);
++                RumbleStartPower(24, RUMBLE_PWR_FULL);
+                 gSprites[spriteId].invisible = TRUE;
+                 gSprites[spriteId].data[3] = tRayquazaTaskId;
+                 tState++;
+diff --git a/src/main.c b/src/main.c
+index 2a47ec51a..5c1ab0ff9 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -24,6 +24,7 @@
+ #include "main.h"
+ #include "trainer_hill.h"
+ #include "constants/rgb.h"
++#include "rumble.h"
+ 
+ static void VBlankIntr(void);
+ static void HBlankIntr(void);
+@@ -102,6 +103,7 @@ void AgbMain(void)
+     EnableVCountIntrAtLine150();
+     InitRFU();
+     RtcInit();
++    RumbleInit();
+     CheckForFlashMemory();
+     InitMainCallbacks();
+     InitMapMusic();
+@@ -367,6 +369,9 @@ static void VBlankIntr(void)
+ 
+     UpdateWirelessStatusIndicatorSprite();
+ 
++    RumbleFrame();
++    RumblePulseLowHP();
++
+     INTR_CHECK |= INTR_FLAG_VBLANK;
+     gMain.intrCheck |= INTR_FLAG_VBLANK;
+ }
+@@ -433,6 +438,7 @@ void DoSoftReset(void)
+     DmaStop(1);
+     DmaStop(2);
+     DmaStop(3);
++    RumbleStop();
+     SiiRtcProtect();
+     SoftReset(RESET_ALL);
+ }
+diff --git a/src/pokeball.c b/src/pokeball.c
+index 5bbeb5c96..66182a104 100644
+--- a/src/pokeball.c
++++ b/src/pokeball.c
+@@ -14,6 +14,7 @@
+ #include "util.h"
+ #include "data.h"
+ #include "constants/songs.h"
++#include "rumble.h"
+ 
+ static void Task_DoPokeballSendOutAnim(u8 taskId);
+ static void SpriteCB_PlayerMonSendOut_1(struct Sprite *sprite);
+@@ -752,6 +753,13 @@ static void SpriteCB_ReleaseMonFromBall(struct Sprite *sprite)
+     u8 battler = sprite->sBattler;
+     u32 ballId;
+ 
++    if (gMain.inBattle)
++    {
++        RumbleStartPower(RUMBLE_STRONG, RUMBLE_PWR_FULL);
++        if (GetBattlerSide(battler) == B_SIDE_PLAYER)
++            RumbleNotifyPlayerMonEntered();
++    }
++
+     StartSpriteAnim(sprite, 1);
+     ballId = ItemIdToBallId(GetBattlerPokeballItemId(battler));
+     AnimateBallOpenParticles(sprite->x, sprite->y - 5, 1, 28, ballId);
+diff --git a/src/rayquaza_scene.c b/src/rayquaza_scene.c
+index 3264b22bd..9b508f253 100644
+--- a/src/rayquaza_scene.c
++++ b/src/rayquaza_scene.c
+@@ -16,6 +16,7 @@
+ #include "constants/songs.h"
+ #include "constants/rgb.h"
+ #include "random.h"
++#include "rumble.h"
+ 
+ /*
+     This file handles the cutscene showing Rayquaza arriving to settle the Groudon/Kyogre fight
+@@ -1740,6 +1741,7 @@ static void Task_HandleDuoFight(u8 taskId)
+ static void DuoFight_Lightning1(void)
+ {
+     PlaySE(SE_THUNDER);
++    RumbleStartPower(18, RUMBLE_PWR_HIGH);
+     BlendPalettesGradually(PALETTES_BG & ~(0x8000), 0, 16, 0, RGB_WHITEALPHA, 0, 0);
+     BlendPalettesGradually(PALETTES_OBJECTS, 0, 16, 0, RGB_BLACK,      0, 1);
+ }
+@@ -1747,6 +1749,7 @@ static void DuoFight_Lightning1(void)
+ static void DuoFight_Lightning2(void)
+ {
+     PlaySE(SE_THUNDER);
++    RumbleStartPower(26, RUMBLE_PWR_FULL);
+     BlendPalettesGradually(PALETTES_BG & ~(0x8000), 0, 16, 16, RGB_WHITEALPHA, 0, 0);
+     BlendPalettesGradually(PALETTES_OBJECTS, 0, 16, 16, RGB_BLACK,      0, 1);
+ }
+@@ -2516,7 +2519,10 @@ static void Task_HandleRayCharges(u8 taskId)
+     s16 *data = gTasks[taskId].data;
+     RayCharges_AnimateBg();
+     if ((tSoundTimer & 7) == 0 && tState <= 1 && tTimer <= 89)
++    {
+         PlaySE(SE_INTRO_BLAST);
++        RumbleStartPower(7, RUMBLE_PWR_HIGH);
++    }
+ 
+     tSoundTimer++;
+     switch (tState)
+@@ -3012,7 +3018,10 @@ static void SpriteCB_ChasesAway_KyogreLeave(struct Sprite *sprite)
+     }
+ 
+     if (sprite->data[4] % 64 == 0)
++    {
+         PlaySE(SE_M_WHIRLPOOL);
++        RumbleStartPower(24, RUMBLE_PWR_HALF);
++    }
+ 
+     sprite->data[4]++;
+ }
+@@ -3046,7 +3055,10 @@ static void SpriteCB_ChasesAway_Rayquaza(struct Sprite *sprite)
+     {
+         SpriteCB_ChasesAway_RayquazaFloat(sprite);
+         if (sprite->sYOffset == 0)
++        {
+             PlaySE(SE_MUGSHOT);
++            RumbleStartPower(16, RUMBLE_PWR_HIGH);
++        }
+         if (sprite->sYOffset == -3)
+             ChasesAway_SetRayquazaAnim(sprite, 2, 48, 16);
+     }
+@@ -3067,6 +3079,7 @@ static void SpriteCB_ChasesAway_Rayquaza(struct Sprite *sprite)
+         sprite->x2 = 1;
+         gSprites[sprite->sTailSpriteId].x2 = 1;
+         PlayCry_Normal(SPECIES_RAYQUAZA, 0);
++        RumbleStartPower(44, RUMBLE_PWR_FULL);
+         CreateTask(Task_ChasesAway_AnimateRing, 0);
+     }
+     else
+diff --git a/src/roulette.c b/src/roulette.c
+index f4e6012a8..4b87e7572 100644
+--- a/src/roulette.c
++++ b/src/roulette.c
+@@ -20,6 +20,7 @@
+ #include "scanline_effect.h"
+ #include "script.h"
+ #include "sound.h"
++#include "rumble.h"
+ #include "sprite.h"
+ #include "string_util.h"
+ #include "strings.h"
+@@ -1805,6 +1806,7 @@ static void Task_PrintSpinResult(u8 taskId)
+         if (gTasks[taskId].tMultiplier == MAX_MULTIPLIER)
+         {
+             PlayFanfare(MUS_SLOTS_JACKPOT);
++            RumbleStartPower(22, RUMBLE_PWR_FULL);
+             DrawStdWindowFrame(sTextWindowId, FALSE);
+             AddTextPrinterParameterized(sTextWindowId, FONT_NORMAL, Roulette_Text_Jackpot, 0, 1, TEXT_SKIP_DRAW, NULL);
+             CopyWindowToVram(sTextWindowId, COPYWIN_FULL);
+@@ -1812,6 +1814,7 @@ static void Task_PrintSpinResult(u8 taskId)
+         else
+         {
+             PlayFanfare(MUS_SLOTS_WIN);
++            RumbleStartPower(12, RUMBLE_PWR_HIGH);
+             DrawStdWindowFrame(sTextWindowId, FALSE);
+             AddTextPrinterParameterized(sTextWindowId, FONT_NORMAL, Roulette_Text_ItsAHit, 0, 1, TEXT_SKIP_DRAW, NULL);
+             CopyWindowToVram(sTextWindowId, COPYWIN_FULL);
+@@ -4205,6 +4208,7 @@ static void SpriteCB_RollBall_TryLandAdjacent(struct Sprite *sprite)
+             // Ball is stuck, need Shroomish/Taillow to clear ball
+             sprite->animPaused = TRUE;
+             m4aSongNumStart(SE_BALL_BOUNCE_1);
++            RumbleStartPower(4, RUMBLE_PWR_HALF);
+             SetBallStuck(sprite);
+         }
+     }
+@@ -4226,6 +4230,7 @@ static void SpriteCB_RollBall_TryLand(struct Sprite *sprite)
+         u8 slotId;
+         u32 fallRight;
+         m4aSongNumStart(SE_BALL_BOUNCE_1);
++        RumbleStartPower(5, RUMBLE_PWR_HALF);
+         fallRight = Random() & 1;
+         if (fallRight)
+         {
+diff --git a/src/rumble.c b/src/rumble.c
+new file mode 100644
+index 000000000..4d6a69ede
+--- /dev/null
++++ b/src/rumble.c
+@@ -0,0 +1,993 @@
++#include "global.h"
++#include "battle.h"
++#include "battle_anim.h"
++#include "battle_controllers.h"
++#include "battle_interface.h"
++#include "m4a.h"
++#include "main.h"
++#include "pokemon.h"
++#include "constants/battle_anim.h"
++#include "constants/battle_move_effects.h"
++#include "constants/moves.h"
++#include "rumble.h"
++
++#define GPIO_PORT_DATA        (*(vu16 *)0x080000C4)
++#define GPIO_PORT_DIRECTION   (*(vu16 *)0x080000C6)
++#define GPIO_PORT_READ_ENABLE (*(vu16 *)0x080000C8)
++
++#define ANIM_RUMBLE_MAX_FRAMES 600
++#define OHKO_DRAIN_MAX_FRAMES  180
++
++// Song headers from sound/songs/midi/
++extern struct SongHeader se_low_health;
++extern struct SongHeader mus_heal;
++
++enum
++{
++    ANIM_MODE_FLAT,          // Constant strength for entire move animation
++    ANIM_MODE_RAMP_LOW_MAX,  // Long storm/flurry: LOW -> HALF -> HIGH -> MAX
++    ANIM_MODE_RAMP_MED_MAX,  // Beam/energy moves: HALF -> HIGH -> MAX
++    ANIM_MODE_SCRIPTED,      // Driven frame-by-frame via animrumble script commands
++    ANIM_MODE_POISON_PULSE,  // Synced to Status_Poison 13-frame SE_M_TOXIC bubble cadence
++    ANIM_MODE_BURN_CRACKLE,  // Synced to Status_Burn flickering flame cadence
++    ANIM_MODE_PARALYZE_ZAP,  // Synced to Status_Paralysis rapid electric zap
++    ANIM_MODE_FREEZE_SHIVER, // Synced to Status_Freeze ice cube lock
++    ANIM_MODE_SLEEP_BREATHE, // Synced to Status_Sleep 2 gentle floating Z breaths
++    ANIM_MODE_CONFUSE_DIZZY, // Synced to Status_Confusion 13-frame dizzy cadence
++    ANIM_MODE_INFAT_HEART,   // Synced to Status_Infatuation 3 rising hearts
++    ANIM_MODE_SANDSTORM,     // Synced to Sandstorm blowing sand gusts
++    ANIM_MODE_HAIL_PELT,     // Synced to Hail 8-frame SE_M_HAIL pelt cadence
++    ANIM_MODE_RAIN_PATTER,   // Subtle light patter for Rain Dance / Rain continues
++};
++
++volatile u8 gRumbleGpioBit;
++volatile u8 gGpioRtcBusy;
++
++static u8 sRumbleTimer;
++static u8 sRumblePower;
++static bool8 sRumbleIsLowHp;
++
++static bool8 sAnimRumbleActive;
++static u8 sAnimRumbleMode;
++static u8 sAnimRumblePower;
++static u16 sAnimRumbleElapsed;
++static u16 sAnimRumbleSafetyTimer;
++static u8 sAnimImpactSpikeTimer;
++static u8 sAnimImpactSpikePower;
++
++static bool8 sOhkoDrainActive;
++static u8 sOhkoDrainGrace;
++static u8 sOhkoDrainSafetyTimer;
++
++static bool8 sBattlePlayerEntered;
++static u8 sLowHpPulseTimer;
++static u8 sPwmPhase;
++static u8 sLastWrittenGpioBit;
++
++static void RumbleWriteHardware(void)
++{
++    // If SII RTC is actively bit-banging bits 0-2, it will OR gRumbleGpioBit
++    // into its own writes so we never corrupt an in-progress RTC transaction.
++    if (gGpioRtcBusy)
++        return;
++
++    if (gRumbleGpioBit == sLastWrittenGpioBit)
++        return;
++
++    GPIO_PORT_DIRECTION = RUMBLE_GPIO_BIT;
++    GPIO_PORT_DATA = gRumbleGpioBit;
++    sLastWrittenGpioBit = gRumbleGpioBit;
++}
++
++static u8 ComputePwmBit(u8 power, u8 phase)
++{
++    switch (power)
++    {
++    case RUMBLE_PWR_FULL:
++        // 100% MAX continuous
++        return RUMBLE_GPIO_BIT;
++    case RUMBLE_PWR_HIGH:
++        // 80% duty cycle: 4 frames ON, 1 frame OFF
++        return ((phase % 5) != 4) ? RUMBLE_GPIO_BIT : 0;
++    case RUMBLE_PWR_HALF:
++        // 50% duty cycle: 1 frame ON, 1 frame OFF
++        return ((phase & 1) == 0) ? RUMBLE_GPIO_BIT : 0;
++    case RUMBLE_PWR_LIGHT:
++        // ~33% duty cycle: 1 frame ON, 2 frames OFF
++        return ((phase % 3) == 0) ? RUMBLE_GPIO_BIT : 0;
++    default:
++        return 0;
++    }
++}
++
++static bool8 IsLowHpBeepPlayingNow(void)
++{
++    if (!gMain.inBattle || gBattleOutcome != 0 || !sBattlePlayerEntered)
++        return FALSE;
++
++    if (gMPlayInfo_SE3.songHeader != &se_low_health)
++        return FALSE;
++    if ((gMPlayInfo_SE3.status & MUSICPLAYER_STATUS_TRACK) == 0)
++        return FALSE;
++    if ((gMPlayInfo_SE3.status & MUSICPLAYER_STATUS_PAUSE) != 0)
++        return FALSE;
++
++    // se_low_health runs at 150 BPM (1 tick = 1 GBA frame):
++    // ticks 0..11 = High beep (Dn4), ticks 12..23 = Low beep (An3), ticks 24..35 = Silence
++    return ((gMPlayInfo_SE3.clock % 36) < 24);
++}
++
++static bool8 IsLowHpSongActive(void)
++{
++    return (gMPlayInfo_SE3.songHeader == &se_low_health
++         && (gMPlayInfo_SE3.status & MUSICPLAYER_STATUS_TRACK) != 0
++         && (gMPlayInfo_SE3.status & MUSICPLAYER_STATUS_PAUSE) == 0);
++}
++
++static u8 GetHealChimePower(void)
++{
++    struct MusicPlayerInfo *healPlayer = gMPlayTable[2].info;
++    u32 tick;
++
++    if (healPlayer == NULL || healPlayer->songHeader != &mus_heal)
++        return RUMBLE_PWR_OFF;
++    if ((healPlayer->status & MUSICPLAYER_STATUS_TRACK) == 0)
++        return RUMBLE_PWR_OFF;
++    if ((healPlayer->status & MUSICPLAYER_STATUS_PAUSE) != 0)
++        return RUMBLE_PWR_OFF;
++
++    // mus_heal Track 1 iconic 5-chime melody ("ding... ding... ding-ding-DIIING!"):
++    // Chime 1 (Bn4): ticks 0..11  (v112)
++    // Chime 2 (Bn4): ticks 24..35 (v112)
++    // Chime 3 (Bn4): ticks 48..59 (v112)
++    // Chime 4 (Gs4): ticks 60..71 (v112)
++    // Chime 5 (En5): ticks 72..83 (v112 final high chime)
++    tick = healPlayer->clock;
++    if (tick < 9)
++        return RUMBLE_PWR_HALF;
++    if (tick >= 24 && tick < 33)
++        return RUMBLE_PWR_HALF;
++    if (tick >= 48 && tick < 57)
++        return RUMBLE_PWR_HIGH;
++    if (tick >= 60 && tick < 69)
++        return RUMBLE_PWR_HIGH;
++    if (tick >= 72 && tick < 86)
++        return RUMBLE_PWR_FULL;
++
++    return RUMBLE_PWR_OFF;
++}
++
++static u8 ClassifyMoveAnimMode(u16 move)
++{
++    switch (move)
++    {
++    // Frame-by-frame hit-choreographed in data/battle_anim_scripts.s
++    case MOVE_THUNDER:
++    case MOVE_THUNDERBOLT:
++    case MOVE_BLIZZARD:
++    case MOVE_HYPER_BEAM:
++    case MOVE_ICE_BEAM:
++    case MOVE_FIRE_BLAST:
++    case MOVE_FLAMETHROWER:
++    case MOVE_HYDRO_PUMP:
++    case MOVE_PSYCHIC:
++    case MOVE_ROCK_TOMB:
++    case MOVE_SELF_DESTRUCT:
++    case MOVE_EXPLOSION:
++    case MOVE_GUILLOTINE:
++    case MOVE_ROCK_SLIDE:
++    case MOVE_HORN_DRILL:
++    case MOVE_ERUPTION:
++    case MOVE_LUSTER_PURGE:
++    case MOVE_MIST_BALL:
++    case MOVE_WATER_SPOUT:
++    case MOVE_VOLT_TACKLE:
++    case MOVE_LEAF_BLADE:
++    case MOVE_SACRED_FIRE:
++    case MOVE_SOLAR_BEAM:
++    case MOVE_SLUDGE_BOMB:
++    case MOVE_MEGAHORN:
++    case MOVE_AEROBLAST:
++    case MOVE_DYNAMIC_PUNCH:
++    case MOVE_ZAP_CANNON:
++    case MOVE_SHADOW_BALL:
++    case MOVE_BLAZE_KICK:
++    case MOVE_HYPER_VOICE:
++    case MOVE_SHEER_COLD:
++    case MOVE_DRAGON_CLAW:
++    case MOVE_METEOR_MASH:
++    case MOVE_FRENZY_PLANT:
++    case MOVE_BLAST_BURN:
++    case MOVE_OVERHEAT:
++    case MOVE_HYDRO_CANNON:
++    case MOVE_PSYCHO_BOOST:
++    case MOVE_SKY_UPPERCUT:
++        return ANIM_MODE_SCRIPTED;
++
++    // Earthquake & ground quakes stay full MAX strength throughout
++    case MOVE_EARTHQUAKE:
++    case MOVE_FISSURE:
++    case MOVE_MAGNITUDE:
++        return ANIM_MODE_FLAT;
++
++    // Long storms / flurries: start LOW (33%) and build up to MAX (100%)
++    case MOVE_SURF:
++    case MOVE_WHIRLPOOL:
++    case MOVE_TWISTER:
++    case MOVE_HEAT_WAVE:
++    case MOVE_PETAL_DANCE:
++    case MOVE_OUTRAGE:
++    case MOVE_SKY_ATTACK:
++    case MOVE_RAZOR_WIND:
++    case MOVE_MUDDY_WATER:
++        return ANIM_MODE_RAMP_LOW_MAX;
++
++    // Beam & energy attacks: start MEDIUM (50%) and ramp to MAX (100%) by end
++    case MOVE_PSYBEAM:
++    case MOVE_AURORA_BEAM:
++    case MOVE_BUBBLE_BEAM:
++    case MOVE_SIGNAL_BEAM:
++    case MOVE_DRAGON_BREATH:
++    case MOVE_WATER_PULSE:
++    case MOVE_OCTAZOOKA:
++    case MOVE_DOOM_DESIRE:
++        return ANIM_MODE_RAMP_MED_MAX;
++
++    default:
++        return ANIM_MODE_FLAT;
++    }
++}
++
++static u8 ComputeCurrentAnimPower(void)
++{
++    u8 power = sAnimRumblePower;
++
++    if (sAnimRumbleMode == ANIM_MODE_RAMP_LOW_MAX)
++    {
++        if (sAnimRumbleElapsed >= 68)
++            power = RUMBLE_PWR_FULL;
++        else if (sAnimRumbleElapsed >= 46)
++            power = RUMBLE_PWR_HIGH;
++        else if (sAnimRumbleElapsed >= 24)
++            power = RUMBLE_PWR_HALF;
++        else
++            power = RUMBLE_PWR_LIGHT;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_RAMP_MED_MAX)
++    {
++        if (sAnimRumbleElapsed >= 42)
++            power = RUMBLE_PWR_FULL;
++        else if (sAnimRumbleElapsed >= 20)
++            power = RUMBLE_PWR_HIGH;
++        else
++            power = RUMBLE_PWR_HALF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_POISON_PULSE)
++    {
++        // Status_Poison loops SE_M_TOXIC every 13 frames (6 pulses over ~1.3s)
++        power = ((sAnimRumbleElapsed % 13) < 8) ? sAnimRumblePower : RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_BURN_CRACKLE)
++    {
++        // Status_Burn flickering flame crackle
++        power = ((sAnimRumbleElapsed % 7) < 5) ? sAnimRumblePower : RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_PARALYZE_ZAP)
++    {
++        // Status_Paralysis rapid electric zap bursts
++        power = ((sAnimRumbleElapsed % 5) < 3) ? sAnimRumblePower : RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_FREEZE_SHIVER)
++    {
++        // Status_Freeze ice cube lock & double shimmer (first 66 frames)
++        if (sAnimRumbleElapsed < 66 && (sAnimRumbleElapsed % 20) < 8)
++            power = sAnimRumblePower;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_SLEEP_BREATHE)
++    {
++        // Status_Sleep 2 gentle floating Z breaths spaced 30 frames apart
++        if (sAnimRumbleElapsed < 12 || (sAnimRumbleElapsed >= 30 && sAnimRumbleElapsed < 42))
++            power = sAnimRumblePower;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_CONFUSE_DIZZY)
++    {
++        // Status_Confusion loops SE_M_DIZZY_PUNCH every 13 frames
++        power = ((sAnimRumbleElapsed % 13) < 6) ? sAnimRumblePower : RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_INFAT_HEART)
++    {
++        // Status_Infatuation 3 rising hearts at frames 0, 16, 32
++        if (sAnimRumbleElapsed < 44 && (sAnimRumbleElapsed % 16) < 6)
++            power = sAnimRumblePower;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_SANDSTORM)
++    {
++        // Sandstorm gust surges across the 7 blowing sand crescents
++        if (sAnimRumbleElapsed >= 14 && sAnimRumbleElapsed < 96 && ((sAnimRumbleElapsed - 14) % 12) < 6)
++            power = (sAnimRumbleElapsed >= 38 && sAnimRumbleElapsed < 74) ? RUMBLE_PWR_HALF : RUMBLE_PWR_LIGHT;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_HAIL_PELT)
++    {
++        // Hailstone taps synced to loopsewithpan SE_M_HAIL every 8 frames
++        if (sAnimRumbleElapsed >= 12 && sAnimRumbleElapsed < 96 && ((sAnimRumbleElapsed - 12) % 8) < 3)
++            power = RUMBLE_PWR_HALF;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++    else if (sAnimRumbleMode == ANIM_MODE_RAIN_PATTER)
++    {
++        // Gentle, unobtrusive raindrop patter
++        if (sAnimRumbleElapsed >= 14 && sAnimRumbleElapsed < 110 && ((sAnimRumbleElapsed - 14) % 16) < 3)
++            power = RUMBLE_PWR_LIGHT;
++        else
++            power = RUMBLE_PWR_OFF;
++    }
++
++    if (sAnimImpactSpikeTimer > 0 && sAnimImpactSpikePower > power)
++        power = sAnimImpactSpikePower;
++
++    return power;
++}
++
++void RumbleInit(void)
++{
++    sRumbleTimer = 0;
++    sRumblePower = RUMBLE_PWR_OFF;
++    sRumbleIsLowHp = FALSE;
++    sAnimRumbleActive = FALSE;
++    sAnimRumbleMode = ANIM_MODE_FLAT;
++    sAnimRumblePower = RUMBLE_PWR_OFF;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = 0;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++    sOhkoDrainActive = FALSE;
++    sOhkoDrainGrace = 0;
++    sOhkoDrainSafetyTimer = 0;
++    sBattlePlayerEntered = FALSE;
++    sLowHpPulseTimer = 0;
++    sPwmPhase = 0;
++    gRumbleGpioBit = 0;
++    gGpioRtcBusy = 0;
++    sLastWrittenGpioBit = 0xFF;
++    GPIO_PORT_READ_ENABLE = 1;
++    RumbleWriteHardware();
++}
++
++void RumbleResetBattleState(void)
++{
++    sBattlePlayerEntered = FALSE;
++    sLowHpPulseTimer = 0;
++    sAnimRumbleActive = FALSE;
++    sAnimRumbleMode = ANIM_MODE_FLAT;
++    sAnimRumblePower = RUMBLE_PWR_OFF;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = 0;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++    sOhkoDrainActive = FALSE;
++    sOhkoDrainGrace = 0;
++    sOhkoDrainSafetyTimer = 0;
++}
++
++void RumbleNotifyPlayerMonEntered(void)
++{
++    sBattlePlayerEntered = TRUE;
++    // Brief grace pause so HP bar pulsing starts cleanly after the send-out rumble
++    sLowHpPulseTimer = 24;
++}
++
++void RumbleOnWildMonAppear(struct Pokemon *mon)
++{
++    u16 species = GetMonData(mon, MON_DATA_SPECIES);
++    u8 level = GetMonData(mon, MON_DATA_LEVEL);
++    u16 bst = gSpeciesInfo[species].baseHP
++            + gSpeciesInfo[species].baseAttack
++            + gSpeciesInfo[species].baseDefense
++            + gSpeciesInfo[species].baseSpeed
++            + gSpeciesInfo[species].baseSpAttack
++            + gSpeciesInfo[species].baseSpDefense;
++
++    if (bst >= 520 || level >= 45)
++        RumbleStartPower(22, RUMBLE_PWR_FULL);   // Legendary / high-level strong wild mon
++    else if (bst >= 420 || level >= 28)
++        RumbleStartPower(15, RUMBLE_PWR_HIGH);   // Strong / evolved wild mon
++    else if (bst >= 320 || level >= 14)
++        RumbleStartPower(10, RUMBLE_PWR_HALF);   // Mid-level wild mon
++    else
++        RumbleStartPower(7, RUMBLE_PWR_LIGHT);   // Weak / early-route wild mon
++}
++
++static void RumbleStartInternal(u8 duration, u8 power, bool8 isLowHp)
++{
++    if (duration == 0 || power == RUMBLE_PWR_OFF)
++        return;
++
++    // Non-HP gameplay events always override an in-progress yellow HP pulse
++    if (sRumbleTimer > 0 && !(sRumbleIsLowHp && !isLowHp))
++    {
++        if (power < sRumblePower)
++            return;
++        if (power == sRumblePower && duration <= sRumbleTimer)
++            return;
++    }
++
++    sRumbleTimer = duration;
++    sRumblePower = power;
++    sRumbleIsLowHp = isLowHp;
++    sPwmPhase = 0;
++}
++
++void RumbleStartPower(u8 duration, u8 power)
++{
++    RumbleStartInternal(duration, power, FALSE);
++}
++
++void RumbleStart(u8 duration)
++{
++    RumbleStartInternal(duration, RUMBLE_PWR_FULL, FALSE);
++}
++
++void RumbleStop(void)
++{
++    sRumbleTimer = 0;
++    sRumblePower = RUMBLE_PWR_OFF;
++    sRumbleIsLowHp = FALSE;
++    sAnimRumbleActive = FALSE;
++    sAnimRumblePower = RUMBLE_PWR_OFF;
++    sAnimRumbleSafetyTimer = 0;
++    sAnimImpactSpikeTimer = 0;
++    sOhkoDrainActive = FALSE;
++    sOhkoDrainSafetyTimer = 0;
++    sLowHpPulseTimer = 0;
++    gRumbleGpioBit = 0;
++    sLastWrittenGpioBit = 0xFF;
++    RumbleWriteHardware();
++}
++
++void RumbleStartMoveAnim(u16 move, s32 damage, u16 targetMaxHp, u16 flags, u8 critMultiplier, u8 attacker, u8 target)
++{
++    u8 movePower = gBattleMoves[move].power;
++    u8 mode;
++    u8 motorPower;
++
++    // Status / stat-changing moves (power == 0):
++    // Consistently give a light rumble for moves targeting another battler (Sand-Attack, Growl, Leer, etc.)
++    // so they never depend on stale gBattleMoveDamage values from AI scoring.
++    if (movePower == 0)
++    {
++        if (move == MOVE_SANDSTORM)
++        {
++            RumbleStartBattleTableAnim(B_ANIM_SANDSTORM_CONTINUES);
++            return;
++        }
++        if (move == MOVE_HAIL)
++        {
++            RumbleStartBattleTableAnim(B_ANIM_HAIL_CONTINUES);
++            return;
++        }
++        if (move == MOVE_RAIN_DANCE)
++        {
++            RumbleStartBattleTableAnim(B_ANIM_RAIN_CONTINUES);
++            return;
++        }
++        if (attacker == target)
++            return;
++
++        if (sRumbleIsLowHp)
++        {
++            sRumbleTimer = 0;
++            sRumblePower = RUMBLE_PWR_OFF;
++            sRumbleIsLowHp = FALSE;
++        }
++
++        sAnimRumbleActive = TRUE;
++        sAnimRumbleMode = ANIM_MODE_FLAT;
++        sAnimRumblePower = RUMBLE_PWR_LIGHT;
++        sAnimRumbleElapsed = 0;
++        sAnimRumbleSafetyTimer = ANIM_RUMBLE_MAX_FRAMES;
++        sAnimImpactSpikeTimer = 0;
++        sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++        sPwmPhase = 0;
++        return;
++    }
++
++    // Two-turn charging moves (e.g. SolarBeam turn 1, Fly/Dig turn 1) have power > 0 but damage == 0
++    if (damage <= 0)
++        return;
++
++    mode = ClassifyMoveAnimMode(move);
++
++    if (mode == ANIM_MODE_SCRIPTED)
++    {
++        // Scripted moves control exact hit/pause frames via animrumble commands
++        motorPower = RUMBLE_PWR_OFF;
++    }
++    else if (critMultiplier > 1)
++    {
++        // Critical hits always rumble strong when attacking!
++        mode = ANIM_MODE_FLAT;
++        motorPower = RUMBLE_PWR_FULL;
++    }
++    else if (mode == ANIM_MODE_RAMP_LOW_MAX)
++    {
++        motorPower = RUMBLE_PWR_LIGHT;
++    }
++    else if (mode == ANIM_MODE_RAMP_MED_MAX)
++    {
++        motorPower = RUMBLE_PWR_HALF;
++    }
++    else if (movePower > 1)
++    {
++        u8 effect = gBattleMoves[move].effect;
++
++        if (movePower > 80 || (flags & MOVE_RESULT_ONE_HIT_KO))
++            motorPower = RUMBLE_PWR_FULL;
++        else if (effect == EFFECT_MULTI_HIT || effect == EFFECT_DOUBLE_HIT
++              || effect == EFFECT_TWINEEDLE || effect == EFFECT_TRIPLE_KICK)
++            motorPower = RUMBLE_PWR_HALF;
++        else if (movePower >= 45)
++            motorPower = RUMBLE_PWR_HALF;
++        else
++            motorPower = RUMBLE_PWR_LIGHT;
++    }
++    else
++    {
++        // Fixed/variable-damage moves (power == 1: Seismic Toss, Dragon Rage, Counter, OHKO, etc.)
++        if ((flags & MOVE_RESULT_ONE_HIT_KO) || (targetMaxHp > 0 && damage * 5 >= targetMaxHp * 3))
++            motorPower = RUMBLE_PWR_FULL;
++        else if (targetMaxHp > 0 && damage * 4 >= targetMaxHp)
++            motorPower = RUMBLE_PWR_HALF;
++        else
++            motorPower = RUMBLE_PWR_LIGHT;
++    }
++
++    // Cancel any active yellow HP pulse immediately when an attack animation begins
++    if (sRumbleIsLowHp)
++    {
++        sRumbleTimer = 0;
++        sRumblePower = RUMBLE_PWR_OFF;
++        sRumbleIsLowHp = FALSE;
++    }
++
++    sAnimRumbleActive = TRUE;
++    sAnimRumbleMode = mode;
++    sAnimRumblePower = motorPower;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = ANIM_RUMBLE_MAX_FRAMES;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++    sPwmPhase = 0;
++}
++
++void RumbleStartStatusAnim(u8 statusAnimId, u8 battler)
++{
++    u8 mode;
++    u8 power;
++
++    if (!gMain.inBattle || GetBattlerSide(battler) != B_SIDE_PLAYER)
++        return;
++
++    switch (statusAnimId)
++    {
++    case B_ANIM_STATUS_PSN:
++        mode = ANIM_MODE_POISON_PULSE;
++        power = RUMBLE_PWR_HIGH;
++        break;
++    case B_ANIM_STATUS_BRN:
++        mode = ANIM_MODE_BURN_CRACKLE;
++        power = RUMBLE_PWR_HALF;
++        break;
++    case B_ANIM_STATUS_PRZ:
++        mode = ANIM_MODE_PARALYZE_ZAP;
++        power = RUMBLE_PWR_HIGH;
++        break;
++    case B_ANIM_STATUS_FRZ:
++        mode = ANIM_MODE_FREEZE_SHIVER;
++        power = RUMBLE_PWR_HALF;
++        break;
++    case B_ANIM_STATUS_SLP:
++        mode = ANIM_MODE_SLEEP_BREATHE;
++        power = RUMBLE_PWR_LIGHT;
++        break;
++    case B_ANIM_STATUS_CONFUSION:
++        mode = ANIM_MODE_CONFUSE_DIZZY;
++        power = RUMBLE_PWR_LIGHT;
++        break;
++    case B_ANIM_STATUS_INFATUATION:
++        mode = ANIM_MODE_INFAT_HEART;
++        power = RUMBLE_PWR_LIGHT;
++        break;
++    default:
++        // Keep B_ANIM_STATUS_CURSED and other statuses silent
++        return;
++    }
++
++    if (sRumbleIsLowHp)
++    {
++        sRumbleTimer = 0;
++        sRumblePower = RUMBLE_PWR_OFF;
++        sRumbleIsLowHp = FALSE;
++    }
++
++    sAnimRumbleActive = TRUE;
++    sAnimRumbleMode = mode;
++    sAnimRumblePower = power;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = ANIM_RUMBLE_MAX_FRAMES;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++    sPwmPhase = 0;
++}
++
++void RumbleStartBattleTableAnim(u8 tableId)
++{
++    u8 mode;
++    u8 power;
++
++    if (!gMain.inBattle)
++        return;
++
++    switch (tableId)
++    {
++    case B_ANIM_SANDSTORM_CONTINUES:
++        mode = ANIM_MODE_SANDSTORM;
++        power = RUMBLE_PWR_LIGHT;
++        break;
++    case B_ANIM_HAIL_CONTINUES:
++        mode = ANIM_MODE_HAIL_PELT;
++        power = RUMBLE_PWR_HALF;
++        break;
++    case B_ANIM_RAIN_CONTINUES:
++        mode = ANIM_MODE_RAIN_PATTER;
++        power = RUMBLE_PWR_LIGHT;
++        break;
++    default:
++        return;
++    }
++
++    if (sRumbleIsLowHp)
++    {
++        sRumbleTimer = 0;
++        sRumblePower = RUMBLE_PWR_OFF;
++        sRumbleIsLowHp = FALSE;
++    }
++
++    sAnimRumbleActive = TRUE;
++    sAnimRumbleMode = mode;
++    sAnimRumblePower = power;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = ANIM_RUMBLE_MAX_FRAMES;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++    sPwmPhase = 0;
++}
++
++void RumbleSetAnimPower(u8 power)
++{
++    if (!sAnimRumbleActive)
++        return;
++
++    if (power > RUMBLE_PWR_FULL)
++        power = RUMBLE_PWR_FULL;
++
++    // On critical hits, elevate any active hitting beat to FULL strength (while keeping 0/OFF pauses silent!)
++    if (power > RUMBLE_PWR_OFF && gCritMultiplier > 1)
++        power = RUMBLE_PWR_FULL;
++
++    sAnimRumbleMode = ANIM_MODE_SCRIPTED;
++    sAnimRumblePower = power;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++}
++
++void RumbleAnimImpactSpike(u8 frames, u8 power)
++{
++    if (!sAnimRumbleActive || frames == 0)
++        return;
++
++    // Scripted moves explicitly choreograph their exact hit/pause windows
++    if (sAnimRumbleMode == ANIM_MODE_SCRIPTED)
++        return;
++
++    if (power > sAnimImpactSpikePower || frames > sAnimImpactSpikeTimer)
++    {
++        sAnimImpactSpikeTimer = frames;
++        sAnimImpactSpikePower = power;
++    }
++}
++
++void RumbleStopMoveAnim(void)
++{
++    sAnimRumbleActive = FALSE;
++    sAnimRumblePower = RUMBLE_PWR_OFF;
++    sAnimRumbleElapsed = 0;
++    sAnimRumbleSafetyTimer = 0;
++    sAnimImpactSpikeTimer = 0;
++    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++}
++
++void RumbleStartOhkoDrain(void)
++{
++    if (sRumbleIsLowHp)
++    {
++        sRumbleTimer = 0;
++        sRumblePower = RUMBLE_PWR_OFF;
++        sRumbleIsLowHp = FALSE;
++    }
++
++    sOhkoDrainActive = TRUE;
++    sOhkoDrainGrace = 3; // allow controller exec flags to latch before monitoring completion
++    sOhkoDrainSafetyTimer = OHKO_DRAIN_MAX_FRAMES;
++}
++
++void RumbleFrame(void)
++{
++    u8 activePower = RUMBLE_PWR_OFF;
++
++    // Auto-clear battle state once battle ends
++    if (!gMain.inBattle)
++    {
++        sBattlePlayerEntered = FALSE;
++        sLowHpPulseTimer = 0;
++        sOhkoDrainActive = FALSE;
++    }
++
++    // Monitor continuous OHKO HP-bar drain rumble (stays MAX until HP bar finishes draining)
++    if (sOhkoDrainActive)
++    {
++        if (sOhkoDrainGrace > 0)
++            sOhkoDrainGrace--;
++
++        if (!gMain.inBattle || sOhkoDrainSafetyTimer == 0
++         || (sOhkoDrainGrace == 0 && gBattleControllerExecFlags == 0))
++        {
++            sOhkoDrainActive = FALSE;
++            sOhkoDrainSafetyTimer = 0;
++        }
++        else
++        {
++            sOhkoDrainSafetyTimer--;
++            activePower = RUMBLE_PWR_FULL;
++        }
++    }
++
++    // Monitor continuous move animation rumble (with scripted beats, ramp-up, & impact spikes)
++    if (sAnimRumbleActive)
++    {
++        if (!gMain.inBattle || !gAnimScriptActive || sAnimRumbleSafetyTimer == 0)
++        {
++            sAnimRumbleActive = FALSE;
++            sAnimRumblePower = RUMBLE_PWR_OFF;
++            sAnimRumbleElapsed = 0;
++            sAnimRumbleSafetyTimer = 0;
++            sAnimImpactSpikeTimer = 0;
++            sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++        }
++        else
++        {
++            u8 animPwr = ComputeCurrentAnimPower();
++            if (animPwr > activePower)
++                activePower = animPwr;
++
++            sAnimRumbleElapsed++;
++            sAnimRumbleSafetyTimer--;
++            if (sAnimImpactSpikeTimer > 0)
++            {
++                sAnimImpactSpikeTimer--;
++                if (sAnimImpactSpikeTimer == 0)
++                    sAnimImpactSpikePower = RUMBLE_PWR_OFF;
++            }
++        }
++    }
++
++    // Advance timed one-shot rumble
++    if (sRumbleTimer > 0)
++    {
++        if (sRumblePower > activePower)
++            activePower = sRumblePower;
++        sRumbleTimer--;
++        if (sRumbleTimer == 0)
++        {
++            sRumblePower = RUMBLE_PWR_OFF;
++            sRumbleIsLowHp = FALSE;
++        }
++    }
++
++    // Pokemon Center healing chime sync (overworld)
++    if (activePower == RUMBLE_PWR_OFF)
++    {
++        u8 healPwr = GetHealChimePower();
++        if (healPwr > activePower)
++            activePower = healPwr;
++    }
++
++    // Red HP beep-locked rumble (battle: only when no move animation / OHKO / event is active)
++    if (activePower == RUMBLE_PWR_OFF && !sAnimRumbleActive && IsLowHpBeepPlayingNow())
++    {
++        activePower = RUMBLE_PWR_FULL;
++    }
++
++    if (activePower != RUMBLE_PWR_OFF)
++    {
++        gRumbleGpioBit = ComputePwmBit(activePower, sPwmPhase);
++        sPwmPhase++;
++        RumbleWriteHardware();
++    }
++    else
++    {
++        gRumbleGpioBit = 0;
++        sPwmPhase = 0;
++        RumbleWriteHardware();
++    }
++}
++
++void RumbleOnAttack(u16 move, s32 damage, u16 targetMaxHp, u16 flags, u8 critMultiplier)
++{
++    s32 duration;
++    u8 motorPower = RUMBLE_PWR_FULL;
++    u8 power = gBattleMoves[move].power;
++
++    if (power > 1)
++    {
++        if (power > 80)
++        {
++            duration = 14;
++            motorPower = RUMBLE_PWR_FULL;
++        }
++        else if (power >= 45)
++        {
++            duration = 9;
++            motorPower = RUMBLE_PWR_HALF;
++        }
++        else
++        {
++            duration = 5;
++            motorPower = RUMBLE_PWR_LIGHT;
++        }
++
++        if ((flags & MOVE_RESULT_ONE_HIT_KO) || (targetMaxHp > 0 && damage * 5 >= targetMaxHp * 4))
++        {
++            duration += 4;
++            motorPower = RUMBLE_PWR_FULL;
++        }
++    }
++    else
++    {
++        if ((flags & MOVE_RESULT_ONE_HIT_KO) || (targetMaxHp > 0 && damage * 5 >= targetMaxHp * 3))
++        {
++            duration = 14;
++            motorPower = RUMBLE_PWR_FULL;
++        }
++        else if (targetMaxHp > 0 && damage * 4 >= targetMaxHp)
++        {
++            duration = 9;
++            motorPower = RUMBLE_PWR_HALF;
++        }
++        else
++        {
++            duration = 5;
++            motorPower = RUMBLE_PWR_LIGHT;
++        }
++    }
++
++    if (critMultiplier > 1)
++    {
++        duration += 6;
++        motorPower = RUMBLE_PWR_FULL;
++    }
++    if (flags & MOVE_RESULT_SUPER_EFFECTIVE)
++    {
++        duration += 4;
++        motorPower = RUMBLE_PWR_FULL;
++    }
++    else if (flags & MOVE_RESULT_NOT_VERY_EFFECTIVE)
++    {
++        duration -= 2;
++    }
++
++    if (duration < 3)
++        duration = 3;
++    else if (duration > 24)
++        duration = 24;
++
++    RumbleStartPower((u8)duration, motorPower);
++}
++
++void RumbleOnSelfDamage(s32 damage, u16 maxHp)
++{
++    if (damage <= 0)
++        return;
++
++    if (maxHp > 0 && damage * 2 >= maxHp)          // >= 50% HP lost
++        RumbleStartPower(16, RUMBLE_PWR_FULL);
++    else if (maxHp > 0 && damage * 4 >= maxHp)     // 25% - 49% HP lost
++        RumbleStartPower(11, RUMBLE_PWR_FULL);
++    else if (maxHp > 0 && damage * 8 >= maxHp)     // 12.5% - 24% HP lost
++        RumbleStartPower(8, RUMBLE_PWR_HALF);
++    else                                           // < 12.5% HP lost
++        RumbleStartPower(6, RUMBLE_PWR_HALF);
++}
++
++void RumblePulseLowHP(void)
++{
++    bool8 hasYellow = FALSE;
++    bool8 hasRed = FALSE;
++    s32 i;
++
++    // Wait until battle is active AND player's Pokemon has actually left its Poke Ball
++    if (!gMain.inBattle || gBattleOutcome != 0 || gBattlersCount == 0 || !sBattlePlayerEntered)
++    {
++        sLowHpPulseTimer = 0;
++        return;
++    }
++
++    // If Red HP beep sound is playing, RumbleFrame() handles it directly in lockstep with audio
++    if (IsLowHpSongActive())
++    {
++        sLowHpPulseTimer = 0;
++        return;
++    }
++
++    // While an attack animation, OHKO drain, or non-HP gameplay rumble is running,
++    // pause yellow HP pulsing and wait cleanly until after the attack rumble finishes.
++    if (sAnimRumbleActive || sOhkoDrainActive || (sRumbleTimer > 0 && !sRumbleIsLowHp))
++    {
++        sLowHpPulseTimer = 36;
++        return;
++    }
++
++    // Strictly check ONLY player's active battlers, matching the exact HP bar color
++    for (i = 0; i < gBattlersCount; i++)
++    {
++        u16 hp, maxHP;
++        u8 barLevel;
++
++        if (GetBattlerSide(i) != B_SIDE_PLAYER)
++            continue;
++        if (gAbsentBattlerFlags & (1 << i))
++            continue;
++
++        hp = gBattleMons[i].hp;
++        maxHP = gBattleMons[i].maxHP;
++
++        if (hp == 0 || maxHP == 0)
++            continue;
++
++        barLevel = GetHPBarLevel(hp, maxHP);
++        if (barLevel == HP_BAR_RED)
++            hasRed = TRUE;
++        else if (barLevel == HP_BAR_YELLOW)
++            hasYellow = TRUE;
++    }
++
++    // Yellow HP bar pulsing (Red HP is already handled by IsLowHpBeepPlayingNow in RumbleFrame)
++    if (hasYellow && !hasRed)
++    {
++        if (sLowHpPulseTimer == 0)
++        {
++            if (sRumbleTimer == 0)
++            {
++                // 14 frames ON at 50% half strength + 42 frames pause (56-frame loop)
++                RumbleStartInternal(14, RUMBLE_PWR_HALF, TRUE);
++                sLowHpPulseTimer = 56;
++            }
++        }
++        else
++        {
++            sLowHpPulseTimer--;
++        }
++    }
++    else
++    {
++        sLowHpPulseTimer = 0;
++    }
++}
+diff --git a/src/safari_zone.c b/src/safari_zone.c
+index ab4d4736c..75291756a 100644
+--- a/src/safari_zone.c
++++ b/src/safari_zone.c
+@@ -11,6 +11,7 @@
+ #include "tv.h"
+ #include "constants/game_stat.h"
+ #include "field_screen_effect.h"
++#include "rumble.h"
+ 
+ struct PokeblockFeeder
+ {
+@@ -83,6 +84,7 @@ bool8 SafariZoneTakeStep(void)
+     sSafariZoneStepCounter--;
+     if (sSafariZoneStepCounter == 0)
+     {
++        RumbleStartPower(18, RUMBLE_PWR_HIGH);
+         ScriptContext_SetupScript(SafariZone_EventScript_TimesUp);
+         return TRUE;
+     }
+diff --git a/src/siirtc.c b/src/siirtc.c
+index 0e598f717..3cb8c7d84 100644
+--- a/src/siirtc.c
++++ b/src/siirtc.c
+@@ -5,6 +5,7 @@
+ #include "gba/gba.h"
+ #include "siirtc.h"
+ #include "config.h"
++#include "rumble.h"
+ 
+ #define STATUS_INTFE  0x02 // frequency interrupt enable
+ #define STATUS_INTME  0x08 // per-minute interrupt enable
+@@ -57,13 +58,17 @@
+ #define DIR_1_OUT   2
+ #define DIR_2_IN    0
+ #define DIR_2_OUT   4
+-#define DIR_ALL_IN  (DIR_0_IN | DIR_1_IN | DIR_2_IN)
+-#define DIR_ALL_OUT (DIR_0_OUT | DIR_1_OUT | DIR_2_OUT)
++#define DIR_3_OUT   8
++#define DIR_ALL_IN  (DIR_0_IN | DIR_1_IN | DIR_2_IN | DIR_3_OUT)
++#define DIR_ALL_OUT (DIR_0_OUT | DIR_1_OUT | DIR_2_OUT | DIR_3_OUT)
+ 
+ #define GPIO_PORT_DATA        (*(vu16 *)0x80000C4)
+ #define GPIO_PORT_DIRECTION   (*(vu16 *)0x80000C6)
+ #define GPIO_PORT_READ_ENABLE (*(vu16 *)0x80000C8)
+ 
++#define WRITE_GPIO_DATA(val)  (GPIO_PORT_DATA = (val) | gRumbleGpioBit)
++#define WRITE_GPIO_DIR(val)   (GPIO_PORT_DIRECTION = (val) | DIR_3_OUT)
++
+ extern vu16 GPIOPortDirection;
+ 
+ static u16 sDummy; // unused variable
+@@ -144,17 +149,19 @@ bool8 SiiRtcReset(void)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_RESET | WR);
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     rtc.status = SIIRTCINFO_24HOUR;
+@@ -172,15 +179,16 @@ bool8 SiiRtcGetStatus(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_STATUS | RD);
+ 
+-    GPIO_PORT_DIRECTION = DIR_0_OUT | DIR_1_IN | DIR_2_OUT;
++    WRITE_GPIO_DIR(DIR_0_OUT | DIR_1_IN | DIR_2_OUT);
+ 
+     statusData = ReadData();
+ 
+@@ -189,9 +197,10 @@ bool8 SiiRtcGetStatus(struct SiiRtcInfo *rtc)
+                 | ((statusData & STATUS_INTME) >> 2)
+                 | ((statusData & STATUS_INTFE) >> 1);
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -205,24 +214,26 @@ bool8 SiiRtcSetStatus(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+     statusData = STATUS_24HOUR
+                | ((rtc->status & SIIRTCINFO_INTAE) << 3)
+                | ((rtc->status & SIIRTCINFO_INTME) << 2)
+                | ((rtc->status & SIIRTCINFO_INTFE) << 1);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_STATUS | WR);
+ 
+     WriteData(statusData);
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -236,24 +247,26 @@ bool8 SiiRtcGetDateTime(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_DATETIME | RD);
+ 
+-    GPIO_PORT_DIRECTION = DIR_0_OUT | DIR_1_IN | DIR_2_OUT;
++    WRITE_GPIO_DIR(DIR_0_OUT | DIR_1_IN | DIR_2_OUT);
+ 
+     for (i = 0; i < DATETIME_BUF_LEN; i++)
+         DATETIME_BUF(rtc, i) = ReadData();
+ 
+     INFO_BUF(rtc, OFFSET_HOUR) &= 0x7F;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -267,20 +280,22 @@ bool8 SiiRtcSetDateTime(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_DATETIME | WR);
+ 
+     for (i = 0; i < DATETIME_BUF_LEN; i++)
+         WriteData(DATETIME_BUF(rtc, i));
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -294,24 +309,26 @@ bool8 SiiRtcGetTime(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_TIME | RD);
+ 
+-    GPIO_PORT_DIRECTION = DIR_0_OUT | DIR_1_IN | DIR_2_OUT;
++    WRITE_GPIO_DIR(DIR_0_OUT | DIR_1_IN | DIR_2_OUT);
+ 
+     for (i = 0; i < TIME_BUF_LEN; i++)
+         TIME_BUF(rtc, i) = ReadData();
+ 
+     INFO_BUF(rtc, OFFSET_HOUR) &= 0x7F;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -325,20 +342,22 @@ bool8 SiiRtcSetTime(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+-    GPIO_PORT_DIRECTION = DIR_ALL_OUT;
++    WRITE_GPIO_DIR(DIR_ALL_OUT);
+ 
+     WriteCommand(CMD_TIME | WR);
+ 
+     for (i = 0; i < TIME_BUF_LEN; i++)
+         WriteData(TIME_BUF(rtc, i));
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -353,6 +372,7 @@ bool8 SiiRtcSetAlarm(struct SiiRtcInfo *rtc)
+         return FALSE;
+ 
+     sLocked = TRUE;
++    gGpioRtcBusy = 1;
+ 
+     // Decode BCD.
+     alarmData[0] = (rtc->alarmHour & 0xF) + 10 * ((rtc->alarmHour >> 4) & 0xF);
+@@ -366,8 +386,8 @@ bool8 SiiRtcSetAlarm(struct SiiRtcInfo *rtc)
+ 
+     alarmData[1] = rtc->alarmMinute;
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI | CS_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+     GPIOPortDirection = DIR_ALL_OUT; // Why is this the only instance that uses a symbol?
+ 
+@@ -376,9 +396,10 @@ bool8 SiiRtcSetAlarm(struct SiiRtcInfo *rtc)
+     for (i = 0; i < 2; i++)
+         WriteData(alarmData[i]);
+ 
+-    GPIO_PORT_DATA = SCK_HI;
+-    GPIO_PORT_DATA = SCK_HI;
++    WRITE_GPIO_DATA(SCK_HI);
++    WRITE_GPIO_DATA(SCK_HI);
+ 
++    gGpioRtcBusy = 0;
+     sLocked = FALSE;
+ 
+     return TRUE;
+@@ -392,10 +413,10 @@ static int WriteCommand(u8 value)
+     for (i = 0; i < 8; i++)
+     {
+         temp = ((value >> (7 - i)) & 1);
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | SCK_HI | CS_HI;
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | SCK_HI | CS_HI);
+     }
+ 
+     // Nothing uses the returned value from this function,
+@@ -413,10 +434,10 @@ static int WriteData(u8 value)
+     for (i = 0; i < 8; i++)
+     {
+         temp = ((value >> i) & 1);
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | CS_HI;
+-        GPIO_PORT_DATA = (temp << 1) | SCK_HI | CS_HI;
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | CS_HI);
++        WRITE_GPIO_DATA((temp << 1) | SCK_HI | CS_HI);
+     }
+ 
+     // Nothing uses the returned value from this function,
+@@ -438,12 +459,12 @@ static u8 ReadData()
+ 
+     for (i = 0; i < 8; i++)
+     {
+-        GPIO_PORT_DATA = CS_HI;
+-        GPIO_PORT_DATA = CS_HI;
+-        GPIO_PORT_DATA = CS_HI;
+-        GPIO_PORT_DATA = CS_HI;
+-        GPIO_PORT_DATA = CS_HI;
+-        GPIO_PORT_DATA = SCK_HI | CS_HI;
++        WRITE_GPIO_DATA(CS_HI);
++        WRITE_GPIO_DATA(CS_HI);
++        WRITE_GPIO_DATA(CS_HI);
++        WRITE_GPIO_DATA(CS_HI);
++        WRITE_GPIO_DATA(CS_HI);
++        WRITE_GPIO_DATA(SCK_HI | CS_HI);
+ 
+         temp = ((GPIO_PORT_DATA & SIO_HI) >> 1);
+         value = (value >> 1) | (temp << 7);
+diff --git a/src/slot_machine.c b/src/slot_machine.c
+index 217767fc9..71bc19b51 100644
+--- a/src/slot_machine.c
++++ b/src/slot_machine.c
+@@ -20,6 +20,7 @@
+ #include "strings.h"
+ #include "tv.h"
+ #include "text_window.h"
++#include "rumble.h"
+ #include "main_menu.h"
+ #include "bg.h"
+ #include "window.h"
+@@ -1474,6 +1475,7 @@ static bool8 SlotTask_WaitReelStop(struct Task *task)
+     if (JOY_NEW(A_BUTTON))
+     {
+         PlaySE(SE_CONTEST_PLACE);
++        RumbleStartPower(3, RUMBLE_PWR_LIGHT);
+         StopSlotReel(sSlotMachine->currentReel);
+         PressStopReelButton(sSlotMachine->currentReel);
+         sSlotMachine->state = SLOTTASK_WAIT_ALL_REELS_STOP;
+@@ -1520,16 +1522,19 @@ static bool8 SlotTask_CheckMatches(struct Task *task)
+         if (sSlotMachine->matches & ((1 << MATCH_BLUE_7) | (1 << MATCH_RED_7)))
+         {
+             PlayFanfare(MUS_SLOTS_JACKPOT);
++            RumbleStartPower(22, RUMBLE_PWR_FULL);
+             CreateDigitalDisplayScene(DIG_DISPLAY_BONUS_BIG);
+         }
+         else if (sSlotMachine->matches & (1 << MATCH_MIXED_7))
+         {
+             PlayFanfare(MUS_SLOTS_JACKPOT);
++            RumbleStartPower(18, RUMBLE_PWR_HIGH);
+             CreateDigitalDisplayScene(DIG_DISPLAY_BONUS_REG);
+         }
+         else
+         {
+             PlayFanfare(MUS_SLOTS_WIN);
++            RumbleStartPower(10, RUMBLE_PWR_HALF);
+             CreateDigitalDisplayScene(DIG_DISPLAY_WIN);
+         }
+ 
+@@ -3816,6 +3821,7 @@ static void ReelTime_ExplodeMachine(struct Task *task)
+     StopMapMusic();
+     PlayFanfare(MUS_TOO_BAD);
+     PlaySE(SE_M_EXPLOSION);
++    RumbleStartPower(16, RUMBLE_PWR_FULL);
+ }
+ 
+ static void ReelTime_WaitExplode(struct Task *task)
+diff --git a/src/trainer_see.c b/src/trainer_see.c
+index c38c82ca2..30136a76f 100644
+--- a/src/trainer_see.c
++++ b/src/trainer_see.c
+@@ -18,6 +18,7 @@
+ #include "constants/event_object_movement.h"
+ #include "constants/field_effects.h"
+ #include "constants/trainer_types.h"
++#include "rumble.h"
+ 
+ // this file's functions
+ static u8 CheckTrainer(u8 objectEventId);
+@@ -462,6 +463,7 @@ static bool8 TrainerExclamationMark(u8 taskId, struct Task *task, struct ObjectE
+ 
+     ObjectEventGetLocalIdAndMap(trainerObj, &gFieldEffectArguments[0], &gFieldEffectArguments[1], &gFieldEffectArguments[2]);
+     FieldEffectStart(FLDEFF_EXCLAMATION_MARK_ICON);
++    RumbleStartPower(4, RUMBLE_PWR_HALF);
+     direction = GetFaceDirectionMovementAction(trainerObj->facingDirection);
+     ObjectEventSetHeldMovement(trainerObj, direction);
+     task->tFuncId++; // TRSEE_EXCLAMATION_WAIT
