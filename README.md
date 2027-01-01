@@ -1,4 +1,4 @@
-# Pokémon Emerald Rumble (`v0.9-beta`)
+# Pokémon Emerald Rumble
 
 Full cartridge-slot rumble support for **Pokémon Emerald**, built from the `[pokeemerald` decompilation](https://github.com/pret/pokeemerald). Designed primarily for the **Analogue Pocket** running the **OpenFPGA GBA core** with a **Nintendo DS Rumble Pak** in the cartridge slot, with a standard-header build also included for emulators and compatible flashcarts.
 
@@ -9,7 +9,7 @@ Full cartridge-slot rumble support for **Pokémon Emerald**, built from the `[po
 ## Features
 
 ### Battle & Move Choreography
-- **40 Hand-Choreographed Signature & High-Power Moves:** Frame-synced hit pulses, charge-ups, silence gaps, and climactic impacts with **zero animation frame drift** vs. retail Emerald — including *Thunder*, *Thunderbolt*, *Blizzard*, *Hyper Beam*, *Ice Beam*, *Fire Blast*, *Flamethrower*, *Hydro Pump*, *Psychic*, *Rock Tomb*, *Leaf Blade*, *Volt Tackle*, *Blast Burn*, *Hydro Cannon*, *Frenzy Plant*, *Meteor Mash*, *Dragon Claw*, *Overheat*, *Psycho Boost*, *Luster Purge*, *Mist Ball*, *Eruption*, *Water Spout*, *Sacred Fire*, *Aeroblast*, *Solar Beam*, *Explosion*, *Self-Destruct*, *Dynamic Punch*, *Zap Cannon*, *Guillotine*, *Horn Drill*, *Sheer Cold*, *Sky Uppercut*, *Hyper Voice*, *Blaze Kick*, *Sludge Bomb*, *Shadow Ball*, *Rock Slide*, and *Megahorn*. (*Earthquake* runs continuous 100% MAX strength.)
+- **Hand-Choreographed Signature & High-Power Moves:** Frame-synced hit pulses, charge-ups, silence gaps, and climactic impacts with **zero animation frame drift**
 - **Dynamic Power Scaling & Critical Hits:** Attacks scale PWM motor strength (`33%` / `50%` / `80%` / `100%`) based on move power and damage dealt. Critical hits boost active hits to full strength, and **One-Hit KOs** rumble continuously while the HP bar drains.
 - **Multi-Hit Moves:** Punchy per-hit impact taps on every strike (*Bullet Seed*, *Fury Swipes*, *Pin Missile*, *Rock Blast*, *Double Kick*, *Bonemerang*, *Triple Kick*, etc.).
 - **Poké Balls, Switching & Fainting:**
@@ -46,7 +46,7 @@ Download the patches from the **Releases** page:
 
 | Patch File | Target Platform | Header Game Code |
 | :--- | :--- | :--- |
-| `pokeemerald_rumble_openFPGA_V49E.ips` | **Analogue Pocket (OpenFPGA GBA core)** with a DS Rumble Pak in the cartridge slot | `V49E` (*Drill Dozer* ID — required by OpenFPGA to enable cartridge-slot rumble) |
+| `pokeemerald_rumble_openFPGA_V49E.ips` | **Analogue Pocket (OpenFPGA GBA core)** with a Rumble Pak in the cartridge slot | `V49E` (*Drill Dozer* ID — required by OpenFPGA to enable cartridge-slot rumble) |
 | `pokeemerald_rumble_standard_BPEE.ips` | **Emulators (mGBA, etc.)** and **flashcarts** (e.g., EZ-Flash Omega DE / InsideGadgets rumble carts) that support rumble natively | `BPEE` (original retail Emerald header) |
 
 ---
